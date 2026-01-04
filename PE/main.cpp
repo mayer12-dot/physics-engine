@@ -1,7 +1,7 @@
 #include <iostream>
-#include "Vector2f.h"
 #include <chrono>
-#include "Math.h"
+#include "Simulation.h"
+
 using namespace std;
 
 int main() {
@@ -12,6 +12,9 @@ int main() {
 
 	Vector2f a(x1, y1);
 	Vector2f b(x2, y2);
+
+	Body* body;
+	Body* body2;
 
 	//auto start = chrono::high_resolution_clock::now();
 
@@ -26,6 +29,32 @@ int main() {
 	//chrono::duration<double, std::milli> duration = end - start;
 	//std::cout << x1 << ' ' << y1 << '\n' << "Elapsed time: " << duration.count() << " ms\n";
 
-	cout << math::Length(a) << endl;
+	//cout << math::Length(a) << endl;
+
+	body = nullptr;
+	body2 = nullptr;
+	if (Body::CreateCircle(Vector2f(300.f, 300.f), 1.0f, 50.0f, 0.5f, false, body, nullptr))
+	{
+		cout << "Circle body created successfully.\n";
+	}
+	else
+	{
+		cout << "Failed to create circle body.\n";
+	}
+
+	if (Body::CreateBox(Vector2f(500.f, 300.f), 2.0f, 100.0f, 50.0f, 0.3f, false, body2, nullptr))
+	{
+		cout << "Box body created successfully.\n";
+	}
+	else
+	{
+		cout << "Failed to create box body.\n";
+	}
+	Simulation simulation;
+	simulation.AddBody(body);
+	simulation.AddBody(body2);
+
+	simulation.Run();
+
 	return 0;
 }
