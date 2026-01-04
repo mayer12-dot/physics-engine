@@ -13,6 +13,7 @@ int main() {
 	Vector2f a(x1, y1);
 	Vector2f b(x2, y2);
 
+	vector<Body*> bodies;
 	Body* body;
 	Body* body2;
 
@@ -51,6 +52,22 @@ int main() {
 		cout << "Failed to create box body.\n";
 	}
 	Simulation simulation;
+
+	for (int i = 0; i < 10; ++i) {
+		Body* body;
+		float x = rand() % 1000 + 100.f;
+		float y = rand() % 500 + 50.f;
+		if (Body::CreateCircle(Vector2f(x, y), 1.0f, 20.0f, 0.5f, false, body, nullptr))
+		{
+			cout << "Circle body created successfully.\n";
+		}
+		else
+		{
+			cout << "Failed to create circle body.\n";
+		}
+		bodies.push_back(body);
+	}
+	simulation.addBodies(bodies);
 	simulation.AddBody(body);
 	simulation.AddBody(body2);
 

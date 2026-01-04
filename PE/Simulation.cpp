@@ -31,7 +31,24 @@ void Simulation::Run()
 
 void Simulation::initWindow()
 {
-	window.create(sf::VideoMode(800, 600), "Physics Engine Simulation");
+	window.create(sf::VideoMode(1200, 800), "Physics Engine Simulation");
+}
+
+void Simulation::HandleInput()
+{
+	moveDir = { 0.f, 0.f };
+
+	if (sf::Keyboard::isKeyPressed(sf::Keyboard::Up))
+		moveDir.y -= 1.f;
+
+	if (sf::Keyboard::isKeyPressed(sf::Keyboard::Down))
+		moveDir.y += 1.f;
+
+	if (sf::Keyboard::isKeyPressed(sf::Keyboard::Left))
+		moveDir.x -= 1.f;
+
+	if (sf::Keyboard::isKeyPressed(sf::Keyboard::Right))
+		moveDir.x += 1.f;
 }
 
 void Simulation::Update(float deltaTime)
@@ -41,6 +58,13 @@ void Simulation::Update(float deltaTime)
 		// Update body physics here
 		//body.update();
 	}
+	const float speed = 200.f; // px/sec
+
+	if (math::Length(moveDir) > 0)
+		moveDir = math::Normalize(moveDir);
+
+	bodies[2]->setVelocity(moveDir * speed);
+	bodies[2]->Integrate(deltaTime);
 }
 
 void Simulation::ProcessEvents()
@@ -50,7 +74,10 @@ void Simulation::ProcessEvents()
 	{
 		if (event.type == sf::Event::Closed)
 			window.close();
+
 	}
+
+	HandleInput();
 }
 
 void Simulation::Render()

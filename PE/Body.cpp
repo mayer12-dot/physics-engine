@@ -89,6 +89,26 @@ bool Body::CreateBox(Vector2f position, float density, float width, float height
 	return true;
 }
 
+void Body::Move(Vector2f v)
+{
+	position += v;
+}
+
+void Body::MoveTo(Vector2f v)
+{
+	position = v;
+}
+
+void Body::setVelocity(Vector2f v)
+{
+	linearVelocity = v;
+}
+
+void Body::Integrate(float dt)
+{
+	position += linearVelocity * dt;
+}
+
 Vector2f Body::getPosition() const
 {
 	return position;

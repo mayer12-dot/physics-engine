@@ -1,8 +1,10 @@
 #pragma once
 #include "BodyRenderer.h"
+#include "Math.h"
 #include <iostream>
 
 using namespace std;
+
 class Simulation
 {
 public:
@@ -15,12 +17,18 @@ public:
 	{
 		bodies.push_back(body);
 	}
+
+	void addBodies(const vector<Body*>& newBodies)
+	{
+		bodies.insert(bodies.end(), newBodies.begin(), newBodies.end());
+	}
 private:
 
 	sf::RenderWindow window;
 	vector<Body*> bodies;
 
-	
+	Vector2f moveDir;
+	void HandleInput();
 
 	void Update(float deltaTime);
 

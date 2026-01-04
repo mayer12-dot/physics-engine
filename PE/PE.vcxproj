@@ -131,6 +131,7 @@
   <ItemGroup>
     <ClCompile Include="Body.cpp" />
     <ClCompile Include="BodyRenderer.cpp" />
+    <ClCompile Include="Collisions.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Math.cpp" />
     <ClCompile Include="Simulation.cpp" />
@@ -140,6 +141,7 @@
   <ItemGroup>
     <ClInclude Include="Body.h" />
     <ClInclude Include="BodyRenderer.h" />
+    <ClInclude Include="Collisions.h" />
     <ClInclude Include="Math.h" />
     <ClInclude Include="Simulation.h" />
     <ClInclude Include="Vector2f.h" />
