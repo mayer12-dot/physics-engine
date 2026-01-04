@@ -9,7 +9,7 @@ void BodyRenderer::draw(sf::RenderWindow& window, const Body& body)
 		sf::CircleShape circleShape(body.Radius);
 		circleShape.setOutlineColor(sf::Color::Green);
 		circleShape.setFillColor(sf::Color::Transparent);
-		circleShape.setOutlineThickness(3.0f);
+		circleShape.setOutlineThickness(1.0f);
 		circleShape.setOrigin(body.Radius, body.Radius);
 		circleShape.setPosition(body.getPosition().x, body.getPosition().y);
 		window.draw(circleShape);
@@ -20,7 +20,7 @@ void BodyRenderer::draw(sf::RenderWindow& window, const Body& body)
 			sf::RectangleShape rectangleShape(sf::Vector2f(body.Width, body.Height));
 			rectangleShape.setOutlineColor(sf::Color::Blue);
 			rectangleShape.setFillColor(sf::Color::Transparent);
-			rectangleShape.setOutlineThickness(3.0f);
+			rectangleShape.setOutlineThickness(1.0f);
 			rectangleShape.setOrigin(body.Width / 2.0f, body.Height / 2.0f);
 			rectangleShape.setPosition(body.getPosition().x, body.getPosition().y);
 			window.draw(rectangleShape);

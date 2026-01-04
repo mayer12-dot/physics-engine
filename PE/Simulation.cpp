@@ -34,6 +34,31 @@ void Simulation::initWindow()
 	window.create(sf::VideoMode(1200, 800), "Physics Engine Simulation");
 }
 
+void Simulation::ResolveCollisions()
+{
+	for (size_t i = 0; i < bodies.size() - 1; i++) {
+		Body* bodyA = bodies[i];
+		for (size_t j = i + 1; j < bodies.size(); j++) {
+			Body* bodyB = bodies[j];
+			Vector2f normal;
+			float depth;
+			if (Collisions::CircleVsCircle(*bodyA, *bodyB, normal, depth)) {
+				// Simple collision response: separate the bodies
+				if (!bodyA->IsStatic && !bodyB->IsStatic) {
+					bodyA->Move(-normal * (depth / 2));
+					bodyB->Move(normal * (depth / 2));
+				}
+				else if (!bodyA->IsStatic) {
+					bodyA->Move(-normal * depth);
+				}
+				else if (!bodyB->IsStatic) {
+					bodyB->Move(normal * depth);
+				}
+			}
+		}
+	}
+}
+
 void Simulation::HandleInput()
 {
 	moveDir = { 0.f, 0.f };
@@ -53,18 +78,17 @@ void Simulation::HandleInput()
 
 void Simulation::Update(float deltaTime)
 {
-	for (Body* body : bodies)
-	{
-		// Update body physics here
-		//body.update();
-	}
 	const float speed = 200.f; // px/sec
 
 	if (math::Length(moveDir) > 0)
 		moveDir = math::Normalize(moveDir);
 
 	bodies[2]->setVelocity(moveDir * speed);
-	bodies[2]->Integrate(deltaTime);
+	for (Body* body : bodies)
+		if (body != nullptr && !body->IsStatic)
+			body->Integrate(deltaTime);
+
+	ResolveCollisions();
 }
 
 void Simulation::ProcessEvents()

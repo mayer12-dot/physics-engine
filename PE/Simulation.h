@@ -1,6 +1,7 @@
 #pragma once
 #include "BodyRenderer.h"
 #include "Math.h"
+#include "Collisions.h"
 #include <iostream>
 
 using namespace std;
@@ -22,6 +23,8 @@ public:
 	{
 		bodies.insert(bodies.end(), newBodies.begin(), newBodies.end());
 	}
+
+	void ResolveCollisions();
 private:
 
 	sf::RenderWindow window;

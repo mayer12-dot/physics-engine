@@ -15,7 +15,7 @@ int main() {
 
 	vector<Body*> bodies;
 	Body* body;
-	Body* body2;
+	//Body* body2;
 
 	//auto start = chrono::high_resolution_clock::now();
 
@@ -33,7 +33,7 @@ int main() {
 	//cout << math::Length(a) << endl;
 
 	body = nullptr;
-	body2 = nullptr;
+	//body2 = nullptr;
 	if (Body::CreateCircle(Vector2f(300.f, 300.f), 1.0f, 50.0f, 0.5f, false, body, nullptr))
 	{
 		cout << "Circle body created successfully.\n";
@@ -43,14 +43,14 @@ int main() {
 		cout << "Failed to create circle body.\n";
 	}
 
-	if (Body::CreateBox(Vector2f(500.f, 300.f), 2.0f, 100.0f, 50.0f, 0.3f, false, body2, nullptr))
+	/*if (Body::CreateBox(Vector2f(500.f, 300.f), 2.0f, 100.0f, 50.0f, 0.3f, false, body2, nullptr))
 	{
 		cout << "Box body created successfully.\n";
 	}
 	else
 	{
 		cout << "Failed to create box body.\n";
-	}
+	}*/
 	Simulation simulation;
 
 	for (int i = 0; i < 10; ++i) {
@@ -69,7 +69,7 @@ int main() {
 	}
 	simulation.addBodies(bodies);
 	simulation.AddBody(body);
-	simulation.AddBody(body2);
+	//simulation.AddBody(body2);
 
 	simulation.Run();
 
