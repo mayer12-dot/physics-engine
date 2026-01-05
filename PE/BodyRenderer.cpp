@@ -23,12 +23,12 @@ void BodyRenderer::draw(sf::RenderWindow& window, Body& body)
 
 			for (int i = 0; i < 4; ++i)
 			{
-				quad[i].position = sf::Vector2f(transformedVertices[i].x + body.getPosition().x, transformedVertices[i].y + body.getPosition().y);
-				quad[i].color = sf::Color::Red; // boja verteksa
+				quad[i].position = sf::Vector2f(transformedVertices[i].x, transformedVertices[i].y);
+				quad[i].color = sf::Color::Blue; // boja verteksa
 			}
 			// Dodajemo prvi verteks ponovo da zatvorimo kvadrat
-			quad[4].position = sf::Vector2f(transformedVertices[0].x + body.getPosition().x, transformedVertices[0].y + body.getPosition().y);
-			quad[4].color = sf::Color::Red;
+			quad[4].position = sf::Vector2f(transformedVertices[0].x, transformedVertices[0].y);
+			quad[4].color = sf::Color::Blue;
 			window.draw(quad);
 			break;
 		}
