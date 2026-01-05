@@ -36,27 +36,40 @@ void Simulation::initWindow()
 
 void Simulation::ResolveCollisions()
 {
+	for (auto body : bodies) {
+		body->setColor(sf::Color::Blue);
+	}
+
 	for (size_t i = 0; i < bodies.size() - 1; i++) {
 		Body* bodyA = bodies[i];
 		for (size_t j = i + 1; j < bodies.size(); j++) {
 			Body* bodyB = bodies[j];
 			Vector2f normal;
 			float depth;
-			if (Collisions::CircleVsCircle(*bodyA, *bodyB, normal, depth)) {
-				// Simple collision response: separate the bodies
-				if (!bodyA->IsStatic && !bodyB->IsStatic) {
-					bodyA->Move(-normal * (depth / 2));
-					bodyB->Move(normal * (depth / 2));
+			if (bodyA->shapeType == ShapeType::Circle && bodyB->shapeType == ShapeType::Circle)
+				if (Collisions::CircleVsCircle(*bodyA, *bodyB, normal, depth)) {
+					// Simple collision response: separate the bodies
+					if (!bodyA->IsStatic && !bodyB->IsStatic) {
+						bodyA->Move(-normal * (depth / 2));
+						bodyB->Move(normal * (depth / 2));
+					}
+					else if (!bodyA->IsStatic) {
+						bodyA->Move(-normal * depth);
+					}
+					else if (!bodyB->IsStatic) {
+						bodyB->Move(normal * depth);
+					}
 				}
-				else if (!bodyA->IsStatic) {
-					bodyA->Move(-normal * depth);
-				}
-				else if (!bodyB->IsStatic) {
-					bodyB->Move(normal * depth);
+			if (bodyA->shapeType == ShapeType::Box && bodyB->shapeType == ShapeType::Box) {
+				if (Collisions::PolygonVsPolygon(bodyA->GetTransformedVertices(), 4, bodyB->GetTransformedVertices(), 4))
+				{
+					bodyA->setColor(sf::Color::Red);
+					bodyB->setColor(sf::Color::Red);
 				}
 			}
 		}
 	}
+
 }
 
 void Simulation::HandleInput()
@@ -92,7 +105,7 @@ void Simulation::Update(float deltaTime)
 		}
 	
 
-	//ResolveCollisions();
+	ResolveCollisions();
 }
 
 void Simulation::ProcessEvents()

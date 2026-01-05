@@ -3,6 +3,7 @@
 #include "World.h"
 #include "Transform.h"
 #include <array>
+#include <SFML/Graphics.hpp>
 #define PI 3.14159265358979323846f
 
 using namespace std;
@@ -32,6 +33,8 @@ private:
 	void CreateBoxVertices(float width, float height);
 
 	array<int, 6> CreateBoxTriangles();
+
+	sf::Color color;
 
 public:
 	const float Mass;
@@ -67,6 +70,8 @@ public:
 
 	Vector2f getPosition() const;
 
+	void setColor(sf::Color color);
 
+	sf::Color getColor();
 };
 

@@ -49,8 +49,8 @@ Vector2f* Body::GetTransformedVertices()
 		{
 			transformedVertices[i] = Vector2f::VectorTransform(vertices[i], transform);
 		}
-		this->transformVerticesRequired = false;
 	}
+	this->transformVerticesRequired = false;
 
 	return transformedVertices;
 }
@@ -164,6 +164,16 @@ void Body::Rotate(float angle)
 Vector2f Body::getPosition() const
 {
 	return position;
+}
+
+void Body::setColor(sf::Color color)
+{
+	this->color = color;
+}
+
+sf::Color Body::getColor()
+{
+	return this->color;
 }
 
 float Body::clamp(float value, float min, float max)
