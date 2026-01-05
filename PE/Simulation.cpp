@@ -85,10 +85,14 @@ void Simulation::Update(float deltaTime)
 
 	bodies[2]->setVelocity(moveDir * speed);
 	for (Body* body : bodies)
-		if (body != nullptr && !body->IsStatic)
-			body->Integrate(deltaTime);
+		if (body != nullptr) {
 
-	ResolveCollisions();
+			body->Integrate(deltaTime);
+			this->RotateBody(body, PI / 2.f * deltaTime);
+		}
+	
+
+	//ResolveCollisions();
 }
 
 void Simulation::ProcessEvents()

@@ -1,6 +1,7 @@
 #pragma once
 #include <functional>
 #include <ostream>
+#include "Transform.h"
 struct Vector2f
 {
 private:
@@ -32,6 +33,9 @@ public:
 	friend Vector2f operator*(const Vector2f& a, const float p);
 
 	friend Vector2f operator/(const Vector2f& a, const float p);
+
+	// Transforms a vector by a given Transform (rotation + translation)
+	static Vector2f VectorTransform(const Vector2f& vector, Transform transform);
 
 	int getHash() const;
 	

@@ -135,6 +135,7 @@
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Math.cpp" />
     <ClCompile Include="Simulation.cpp" />
+    <ClCompile Include="Transform.cpp" />
     <ClCompile Include="Vector2f.cpp" />
     <ClCompile Include="World.cpp" />
   </ItemGroup>
@@ -144,6 +145,7 @@
     <ClInclude Include="Collisions.h" />
     <ClInclude Include="Math.h" />
     <ClInclude Include="Simulation.h" />
+    <ClInclude Include="Transform.h" />
     <ClInclude Include="Vector2f.h" />
     <ClInclude Include="World.h" />
   </ItemGroup>

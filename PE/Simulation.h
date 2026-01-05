@@ -25,6 +25,12 @@ public:
 	}
 
 	void ResolveCollisions();
+
+	void RotateBody(Body* body, float angle)
+	{
+		if (body != nullptr)
+			body->Rotate(angle);
+	}
 private:
 
 	sf::RenderWindow window;

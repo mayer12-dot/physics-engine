@@ -57,7 +57,7 @@ int main() {
 		Body* body;
 		float x = rand() % 1000 + 100.f;
 		float y = rand() % 500 + 50.f;
-		if (Body::CreateCircle(Vector2f(x, y), 1.0f, 20.0f, 0.5f, false, body, nullptr))
+		if (Body::CreateBox(Vector2f(x, y), 1.0f, 30.f, 20.0f, 0.5f, false, body, nullptr))
 		{
 			cout << "Circle body created successfully.\n";
 		}

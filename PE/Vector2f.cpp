@@ -1,4 +1,5 @@
 #include "Vector2f.h"
+#include "Transform.h"
 
 Vector2f::Vector2f() : x(0.0f), y(0.0f) {}
 
@@ -25,6 +26,13 @@ Vector2f& Vector2f::operator-=(const Vector2f& b)
 bool Vector2f::operator==(const Vector2f& other) const
 {
 	return this->x == other.x && this->y == other.y;
+}
+
+Vector2f Vector2f::VectorTransform(const Vector2f& vector, Transform transform)
+{
+	return Vector2f(
+		transform.Cos * vector.x - transform.Sin * vector.y + transform.PositionX, 
+		transform.Sin * vector.x + transform.Cos * vector.y + transform.PositionY);
 }
 
 int Vector2f::getHash() const

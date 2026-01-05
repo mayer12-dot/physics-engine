@@ -1,6 +1,8 @@
 #pragma once
 #include "Vector2f.h"
 #include "World.h"
+#include "Transform.h"
+#include <array>
 #define PI 3.14159265358979323846f
 
 using namespace std;
@@ -20,10 +22,17 @@ private:
 	float rotation;
 	float angularVelocity;
 
+	bool transformVerticesRequired;
+
 	static float clamp(float value, float min, float max);
-	
+
 	Body(Vector2f position, float density, float mass, float restitution, float area,
 		float isStatic, float radius, float width, float height, ShapeType shapeType);
+
+	void CreateBoxVertices(float width, float height);
+
+	array<int, 6> CreateBoxTriangles();
+
 public:
 	const float Mass;
 	const float Density;
@@ -34,6 +43,11 @@ public:
 
 	const float Radius; // for circle shape
 	const float Width, Height;  // for box shape
+	Vector2f vertices[4]; // for box shape
+	Vector2f transformedVertices[4]; // for box shape
+	array<int, 6> boxTriangles; // for box shape
+
+	Vector2f* GetTransformedVertices();
 
 	const ShapeType shapeType;
 
@@ -48,6 +62,8 @@ public:
 	void setVelocity(Vector2f v);
 
 	void Integrate(float dt);
+
+	void Rotate(float angle);
 
 	Vector2f getPosition() const;
 

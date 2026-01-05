@@ -9,6 +9,50 @@ Body::Body(Vector2f position, float density, float mass, float restitution, floa
 	linearVelocity = Vector2f::Zero;
 	rotation = 0.0f;
 	angularVelocity = 0.0f;
+
+	if (shapeType == ShapeType::Box)
+	{
+		this->CreateBoxVertices(width, height);
+		this->boxTriangles = this->CreateBoxTriangles();
+	}
+	else
+		{
+		for (int i = 0; i < 4; i++)
+		{
+			vertices[i] = Vector2f::Zero;
+			transformedVertices[i] = Vector2f::Zero;
+		}
+	}
+
+	transformVerticesRequired = true;
+}
+
+void Body::CreateBoxVertices(float width, float height)
+{
+	vertices[0] = Vector2f(-width / 2, -height / 2);
+	vertices[1] = Vector2f(width / 2, -height / 2);
+	vertices[2] = Vector2f(width / 2, height / 2);
+	vertices[3] = Vector2f(-width / 2, height / 2);
+}
+
+array<int, 6> Body::CreateBoxTriangles()
+{
+	return { 0, 1, 2, 0, 2, 3 };
+}
+
+Vector2f* Body::GetTransformedVertices()
+{
+	if (transformVerticesRequired)
+	{
+		Transform transform(this->position, rotation);
+		for (int i = 0; i < 4; i++)
+		{
+			transformedVertices[i] = Vector2f::VectorTransform(vertices[i], transform);
+		}
+		this->transformVerticesRequired = false;
+	}
+
+	return transformedVertices;
 }
 
 bool Body::CreateCircle(Vector2f position, float density, float radius, float restitution, bool isStatic, Body*& body, std::string* errorMessage)
@@ -92,11 +136,13 @@ bool Body::CreateBox(Vector2f position, float density, float width, float height
 void Body::Move(Vector2f v)
 {
 	position += v;
+	this->transformVerticesRequired = true;
 }
 
 void Body::MoveTo(Vector2f v)
 {
 	position = v;
+	this->transformVerticesRequired = true;
 }
 
 void Body::setVelocity(Vector2f v)
@@ -107,6 +153,12 @@ void Body::setVelocity(Vector2f v)
 void Body::Integrate(float dt)
 {
 	position += linearVelocity * dt;
+}
+
+void Body::Rotate(float angle)
+{
+	rotation += angle;
+	this->transformVerticesRequired = true;
 }
 
 Vector2f Body::getPosition() const
