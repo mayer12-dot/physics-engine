@@ -153,6 +153,7 @@ void Body::setVelocity(Vector2f v)
 void Body::Integrate(float dt)
 {
 	position += linearVelocity * dt;
+	this->transformVerticesRequired = true;
 }
 
 void Body::Rotate(float angle)

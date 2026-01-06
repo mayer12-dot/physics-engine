@@ -53,6 +53,7 @@ int main() {
 	}*/
 	Simulation simulation;
 
+	simulation.AddBody(body);
 	for (int i = 0; i < 10; ++i) {
 		Body* body;
 		float x = rand() % 1000 + 100.f;
@@ -68,7 +69,6 @@ int main() {
 		bodies.push_back(body);
 	}
 	simulation.addBodies(bodies);
-	simulation.AddBody(body);
 	//simulation.AddBody(body2);
 
 	simulation.Run();

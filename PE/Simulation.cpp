@@ -61,12 +61,56 @@ void Simulation::ResolveCollisions()
 					}
 				}
 			if (bodyA->shapeType == ShapeType::Box && bodyB->shapeType == ShapeType::Box) {
-				if (Collisions::PolygonVsPolygon(bodyA->GetTransformedVertices(), 4, bodyB->GetTransformedVertices(), 4))
+				if (Collisions::PolygonVsPolygon(bodyA->GetTransformedVertices(), 4, bodyB->GetTransformedVertices(), 4, normal, depth))
 				{
+					if (!bodyA->IsStatic && !bodyB->IsStatic) {
+						bodyA->Move(-normal * (depth / 2));
+						bodyB->Move(normal * (depth / 2));
+					}
+					else if (!bodyA->IsStatic) {
+						bodyA->Move(-normal * depth);
+					}
+					else if (!bodyB->IsStatic) {
+						bodyB->Move(normal * depth);
+					}
 					bodyA->setColor(sf::Color::Red);
 					bodyB->setColor(sf::Color::Red);
 				}
 			}
+
+			if (bodyA->shapeType == ShapeType::Circle && bodyB->shapeType == ShapeType::Box) {
+				if (Collisions::CircleVsPolygon(bodyA->getPosition(), bodyA->Radius, bodyB->GetTransformedVertices(), 4, normal, depth)) {
+					if (!bodyA->IsStatic && !bodyB->IsStatic) {
+						bodyA->Move(-normal * (depth / 2));
+						bodyB->Move(normal * (depth / 2));
+					}
+					else if (!bodyA->IsStatic) {
+						bodyA->Move(-normal * depth);
+					}
+					else if (!bodyB->IsStatic) {
+						bodyB->Move(normal * depth);
+					}
+					bodyA->setColor(sf::Color::Red);
+					bodyB->setColor(sf::Color::Red);
+				}
+			}
+			if (bodyA->shapeType == ShapeType::Box && bodyB->shapeType == ShapeType::Circle) {
+				if (Collisions::CircleVsPolygon(bodyB->getPosition(), bodyB->Radius, bodyA->GetTransformedVertices(), 4, normal, depth)) {
+					if (!bodyA->IsStatic && !bodyB->IsStatic) {
+						bodyA->Move(-normal * (depth / 2));
+						bodyB->Move(normal * (depth / 2));
+					}
+					else if (!bodyA->IsStatic) {
+						bodyA->Move(-normal * depth);
+					}
+					else if (!bodyB->IsStatic) {
+						bodyB->Move(normal * depth);
+					}
+					bodyA->setColor(sf::Color::Red);
+					bodyB->setColor(sf::Color::Red);
+				}
+			}
+
 		}
 	}
 
@@ -96,12 +140,12 @@ void Simulation::Update(float deltaTime)
 	if (math::Length(moveDir) > 0)
 		moveDir = math::Normalize(moveDir);
 
-	bodies[2]->setVelocity(moveDir * speed);
+	bodies[0]->setVelocity(moveDir * speed);
 	for (Body* body : bodies)
 		if (body != nullptr) {
 
 			body->Integrate(deltaTime);
-			this->RotateBody(body, PI / 2.f * deltaTime);
+			//this->RotateBody(body, PI / 2.f * deltaTime);
 		}
 	
 

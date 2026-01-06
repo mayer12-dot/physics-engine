@@ -27,7 +27,6 @@ void BodyRenderer::draw(sf::RenderWindow& window, Body& body)
 				quad[i].color = body.getColor(); // boja verteksa
 			}
 			// Dodajemo prvi verteks ponovo da zatvorimo kvadrat
-			// Dodajemo prvi verteks ponovo da zatvorimo kvadrat
 			quad[4].position = sf::Vector2f(transformedVertices[0].x, transformedVertices[0].y);
 			quad[4].color = body.getColor();
 			window.draw(quad);
