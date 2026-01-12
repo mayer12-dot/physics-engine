@@ -32,6 +32,7 @@ void Simulation::Run()
 void Simulation::initWindow()
 {
 	window.create(sf::VideoMode(1200, 800), "Physics Engine Simulation");
+	window.setFramerateLimit(60); //Kljucno za cpu usage
 }
 
 void Simulation::ResolveCollisions()
@@ -139,13 +140,16 @@ void Simulation::Update(float deltaTime)
 
 	if (math::Length(moveDir) > 0)
 		moveDir = math::Normalize(moveDir);
-
-	bodies[0]->setVelocity(moveDir * speed);
+	bool flag = true;
+	bodies[2]->setVelocity(moveDir * speed);
 	for (Body* body : bodies)
 		if (body != nullptr) {
 
 			body->Integrate(deltaTime);
-			//this->RotateBody(body, PI / 2.f * deltaTime);
+			if (!flag)
+				this->RotateBody(body, PI / 2.f * deltaTime);
+
+			flag = !flag;
 		}
 	
 
