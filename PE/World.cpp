@@ -1,4 +1,5 @@
 #include "World.h"
+#include "Body.h"
 
 const float World::MinBodySize = 0.01f * 0.01f;
 const float World::MaxBodySize = 1000.f * 1000.f;

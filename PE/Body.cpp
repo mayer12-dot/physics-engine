@@ -1,51 +1,35 @@
 #include "Body.h"
-
-Body::Body(Vector2f position, float density, float mass, float restitution, float area, float isStatic, 
-	float radius, float width, float height, ShapeType shapeType)
-	: Mass(mass), Density(density), Restitution(restitution), Area(area), Radius(radius), Width(width), Height(height),
-	IsStatic(isStatic), shapeType(shapeType)
+Body::Body(Vector2f position, float density, float mass, float restitution, Shape* shape, bool isStatic) 
+	: Mass(mass), Density(density), Restitution(restitution), IsStatic(isStatic)
 {
+	this->shape = shape;
 	this->position = position;
 	linearVelocity = Vector2f::Zero;
 	rotation = 0.0f;
 	angularVelocity = 0.0f;
-
-	if (shapeType == ShapeType::Box)
-	{
-		this->CreateBoxVertices(width, height);
-		this->boxTriangles = this->CreateBoxTriangles();
-	}
-	else
-		{
-		for (int i = 0; i < 4; i++)
-		{
-			vertices[i] = Vector2f::Zero;
-			transformedVertices[i] = Vector2f::Zero;
-		}
-	}
-
-	transformVerticesRequired = true;
 }
 
-void Body::CreateBoxVertices(float width, float height)
-{
-	vertices[0] = Vector2f(-width / 2, -height / 2);
-	vertices[1] = Vector2f(width / 2, -height / 2);
-	vertices[2] = Vector2f(width / 2, height / 2);
-	vertices[3] = Vector2f(-width / 2, height / 2);
-}
+//void Body::CreateBoxVertices(float width, float height)
+//{
+//	vertices[0] = Vector2f(-width / 2, -height / 2);
+//	vertices[1] = Vector2f(width / 2, -height / 2);
+//	vertices[2] = Vector2f(width / 2, height / 2);
+//	vertices[3] = Vector2f(-width / 2, height / 2);
+//}
 
-array<int, 6> Body::CreateBoxTriangles()
-{
-	return { 0, 1, 2, 0, 2, 3 };
-}
+//array<int, 6> Body::CreateBoxTriangles()
+//{
+//	return { 0, 1, 2, 0, 2, 3 };
+//}
 
 Vector2f* Body::GetTransformedVertices()
 {
 	if (transformVerticesRequired)
 	{
+		const int count = this->shape->getVerticesCount();
+		const Vector2f* vertices = this->shape->getVertices();
 		Transform transform(this->position, rotation);
-		for (int i = 0; i < 4; i++)
+		for (int i = 0; i < count; i++)
 		{
 			transformedVertices[i] = Vector2f::VectorTransform(vertices[i], transform);
 		}
@@ -60,7 +44,9 @@ bool Body::CreateCircle(Vector2f position, float density, float radius, float re
 	body = nullptr;
 	errorMessage = new string();
 
-	float area = PI * radius * radius;
+	Shape* circle = new Circle(radius);
+
+	float area = circle->GetArea();
 
 	if (area < World::MinBodySize)
 	{
@@ -90,7 +76,7 @@ bool Body::CreateCircle(Vector2f position, float density, float radius, float re
 
 	float mass = density * area;
 
-	body = new Body(position, density, mass, restitution, area, isStatic, radius, 0.0f, 0.0f, ShapeType::Circle);
+	body = new Body(position, density, mass, restitution, circle, isStatic);
 	return true;
 }
 
@@ -99,7 +85,9 @@ bool Body::CreateBox(Vector2f position, float density, float width, float height
 	body = nullptr;
 	errorMessage = new string();
 
-	float area = width * height;
+	Shape* box = new Box(width, height);
+
+	float area = box->GetArea();
 
 	if (area < World::MinBodySize)
 	{
@@ -129,8 +117,13 @@ bool Body::CreateBox(Vector2f position, float density, float width, float height
 
 	float mass = density * area;
 
-	body = new Body(position, density, mass, restitution, area, isStatic, 0.0f, width, height, ShapeType::Box);
+	body = new Body(position, density, mass, restitution, box, isStatic);
 	return true;
+}
+
+bool Body::CreatePolygon(Vector2f position, float density, Vector2f* vertices, int vertexCount, float restitution, bool isStatic, Body*& body, std::string* errorMessage)
+{
+	return false;
 }
 
 void Body::Move(Vector2f v)

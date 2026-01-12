@@ -131,9 +131,12 @@
   <ItemGroup>
     <ClCompile Include="Body.cpp" />
     <ClCompile Include="BodyRenderer.cpp" />
+    <ClCompile Include="Box.cpp" />
+    <ClCompile Include="Circle.cpp" />
     <ClCompile Include="Collisions.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Math.cpp" />
+    <ClCompile Include="Shape.cpp" />
     <ClCompile Include="Simulation.cpp" />
     <ClCompile Include="Transform.cpp" />
     <ClCompile Include="Vector2f.cpp" />
@@ -142,8 +145,11 @@
   <ItemGroup>
     <ClInclude Include="Body.h" />
     <ClInclude Include="BodyRenderer.h" />
+    <ClInclude Include="Box.h" />
+    <ClInclude Include="Circle.h" />
     <ClInclude Include="Collisions.h" />
     <ClInclude Include="Math.h" />
+    <ClInclude Include="Shape.h" />
     <ClInclude Include="Simulation.h" />
     <ClInclude Include="Transform.h" />
     <ClInclude Include="Vector2f.h" />

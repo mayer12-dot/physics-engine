@@ -47,7 +47,7 @@ void Simulation::ResolveCollisions()
 			Body* bodyB = bodies[j];
 			Vector2f normal;
 			float depth;
-			if (bodyA->shapeType == ShapeType::Circle && bodyB->shapeType == ShapeType::Circle)
+			if (bodyA->shape->type == ShapeType::Circle && bodyB->shape->type == ShapeType::Circle)
 				if (Collisions::CircleVsCircle(*bodyA, *bodyB, normal, depth)) {
 					// Simple collision response: separate the bodies
 					if (!bodyA->IsStatic && !bodyB->IsStatic) {
@@ -61,7 +61,7 @@ void Simulation::ResolveCollisions()
 						bodyB->Move(normal * depth);
 					}
 				}
-			if (bodyA->shapeType == ShapeType::Box && bodyB->shapeType == ShapeType::Box) {
+			if (bodyA->shape->type == ShapeType::Box && bodyB->shape->type == ShapeType::Box) {
 				if (Collisions::PolygonVsPolygon(bodyA->GetTransformedVertices(), 4, bodyB->GetTransformedVertices(), 4, normal, depth))
 				{
 					if (!bodyA->IsStatic && !bodyB->IsStatic) {
@@ -79,8 +79,9 @@ void Simulation::ResolveCollisions()
 				}
 			}
 
-			if (bodyA->shapeType == ShapeType::Circle && bodyB->shapeType == ShapeType::Box) {
-				if (Collisions::CircleVsPolygon(bodyA->getPosition(), bodyA->Radius, bodyB->GetTransformedVertices(), 4, normal, depth)) {
+			if (bodyA->shape->type == ShapeType::Circle && bodyB->shape->type == ShapeType::Box) {
+				Circle* circleShape = static_cast<Circle*>(bodyA->shape);
+				if (Collisions::CircleVsPolygon(bodyA->getPosition(), circleShape->radius, bodyB->GetTransformedVertices(), 4, normal, depth)) {
 					if (!bodyA->IsStatic && !bodyB->IsStatic) {
 						bodyA->Move(-normal * (depth / 2));
 						bodyB->Move(normal * (depth / 2));
@@ -95,8 +96,9 @@ void Simulation::ResolveCollisions()
 					bodyB->setColor(sf::Color::Red);
 				}
 			}
-			if (bodyA->shapeType == ShapeType::Box && bodyB->shapeType == ShapeType::Circle) {
-				if (Collisions::CircleVsPolygon(bodyB->getPosition(), bodyB->Radius, bodyA->GetTransformedVertices(), 4, normal, depth)) {
+			if (bodyA->shape->type == ShapeType::Box && bodyB->shape->type == ShapeType::Circle) {
+				Circle* circleShape = static_cast<Circle*>(bodyB->shape);
+				if (Collisions::CircleVsPolygon(bodyB->getPosition(), circleShape->radius, bodyA->GetTransformedVertices(), 4, normal, depth)) {
 					if (!bodyA->IsStatic && !bodyB->IsStatic) {
 						bodyA->Move(-normal * (depth / 2));
 						bodyB->Move(normal * (depth / 2));
@@ -140,16 +142,13 @@ void Simulation::Update(float deltaTime)
 
 	if (math::Length(moveDir) > 0)
 		moveDir = math::Normalize(moveDir);
-	bool flag = true;
+
 	bodies[2]->setVelocity(moveDir * speed);
 	for (Body* body : bodies)
 		if (body != nullptr) {
 
 			body->Integrate(deltaTime);
-			if (!flag)
-				this->RotateBody(body, PI / 2.f * deltaTime);
-
-			flag = !flag;
+			//this->RotateBody(body, math::PI / 2.f * deltaTime);
 		}
 	
 

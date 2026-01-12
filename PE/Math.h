@@ -1,8 +1,11 @@
 #pragma once
 #include "Vector2f.h"
 
+
 namespace math
 {
+	constexpr float PI = 3.14159265358979323846f;
+	
 	float Length(Vector2f v);
 
 	float Distance(Vector2f a, Vector2f b);

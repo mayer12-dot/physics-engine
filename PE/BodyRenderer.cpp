@@ -2,18 +2,19 @@
 
 void BodyRenderer::draw(sf::RenderWindow& window, Body& body)
 {
-	switch (body.shapeType)
+	switch (body.shape->type)
 	{
 		case ShapeType::Circle:
 		{
-		sf::CircleShape circleShape(body.Radius);
-		circleShape.setOutlineColor(sf::Color::Green);
-		circleShape.setFillColor(sf::Color::Transparent);
-		circleShape.setOutlineThickness(1.0f);
-		circleShape.setOrigin(body.Radius, body.Radius);
-		circleShape.setPosition(body.getPosition().x, body.getPosition().y);
-		window.draw(circleShape);
-		break;
+			Circle& circle = static_cast<Circle&>(*body.shape);
+			sf::CircleShape circleShape(circle.radius);
+			circleShape.setOutlineColor(sf::Color::Green);
+			circleShape.setFillColor(sf::Color::Transparent);
+			circleShape.setOutlineThickness(1.0f);
+			circleShape.setOrigin(circle.radius, circle.radius);
+			circleShape.setPosition(body.getPosition().x, body.getPosition().y);
+			window.draw(circleShape);
+			break;
 		}
 		case ShapeType::Box:
 		{

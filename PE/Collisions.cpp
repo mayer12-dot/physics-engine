@@ -4,7 +4,9 @@
 bool Collisions::CircleVsCircle(const Body& a, const Body& b, Vector2f& normal, float& depth)
 {
 	float distance = math::Distance(a.getPosition(), b.getPosition());
-	float radiusSum = a.Radius + b.Radius;
+	Circle& circleA = static_cast<Circle&>(*a.shape);
+	Circle& circleB = static_cast<Circle&>(*b.shape);
+	float radiusSum = circleA.radius + circleB.radius;
 	if (distance < radiusSum)
 	{
 		normal = math::Normalize(b.getPosition() - a.getPosition());

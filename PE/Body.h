@@ -4,15 +4,11 @@
 #include "Transform.h"
 #include <array>
 #include <SFML/Graphics.hpp>
-#define PI 3.14159265358979323846f
+#include "Shape.h"
+#include "Box.h"
+#include "Circle.h"
 
 using namespace std;
-
-enum class ShapeType
-{
-	Circle = 0,
-	Box = 1
-};
 
 class Body
 {
@@ -27,36 +23,38 @@ private:
 
 	static float clamp(float value, float min, float max);
 
-	Body(Vector2f position, float density, float mass, float restitution, float area,
-		float isStatic, float radius, float width, float height, ShapeType shapeType);
+	Body(Vector2f position, float density, float mass, float restitution, Shape* shape, bool isStatic);
 
-	void CreateBoxVertices(float width, float height);
+	//void CreateBoxVertices(float width, float height);
 
-	array<int, 6> CreateBoxTriangles();
+	//array<int, 6> CreateBoxTriangles();
+
+	
 
 	sf::Color color;
 
 public:
+	Shape* shape;
 	const float Mass;
 	const float Density;
 	const float Restitution;
-	const float Area;
+	//const float Area;
 
 	const bool IsStatic;
 
-	const float Radius; // for circle shape
-	const float Width, Height;  // for box shape
-	Vector2f vertices[4]; // for box shape
+	//const float Radius; // for circle shape
+	//const float Width, Height;  // for box shape
+	//Vector2f vertices[4]; // for box shape
 	Vector2f transformedVertices[4]; // for box shape
-	array<int, 6> boxTriangles; // for box shape
+	//array<int, 6> boxTriangles; // for box shape
 
 	Vector2f* GetTransformedVertices();
-
-	const ShapeType shapeType;
 
 	static bool CreateCircle(Vector2f position, float density, float radius, float restitution, bool isStatic, Body*& body, std::string* errorMessage);
 
 	static bool CreateBox(Vector2f position, float density, float width, float height, float restitution, bool isStatic, Body*& body, std::string* errorMessage);
+
+	static bool CreatePolygon(Vector2f position, float density, Vector2f* vertices, int vertexCount, float restitution, bool isStatic, Body*& body, std::string* errorMessage);
 
 	void Move(Vector2f v);
 
