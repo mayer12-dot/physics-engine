@@ -4,7 +4,13 @@
 #include <iostream>
 class BodyRenderer
 {
+private:
+	static void drawCircle(sf::RenderWindow& window, Body& body);
+
+	static void drawBox(sf::RenderWindow& window, Body& body);
 public:
 	static void draw(sf::RenderWindow& window, Body& body);
+
+	static void render(sf::RenderWindow& window, World& world);
 };
 

@@ -7,6 +7,7 @@ Body::Body(Vector2f position, float density, float mass, float restitution, Shap
 	linearVelocity = Vector2f::Zero;
 	rotation = 0.0f;
 	angularVelocity = 0.0f;
+	this->force = Vector2f::Zero;
 }
 
 //void Body::CreateBoxVertices(float width, float height)
@@ -145,7 +146,13 @@ void Body::setVelocity(Vector2f v)
 
 void Body::Integrate(float dt)
 {
-	position += linearVelocity * dt;
+	this->linearVelocity += force * dt;
+
+	this->position += this->linearVelocity * dt;
+	this->rotation += this->angularVelocity * dt;
+
+	this->force = Vector2f::Zero;
+
 	this->transformVerticesRequired = true;
 }
 
@@ -153,6 +160,11 @@ void Body::Rotate(float angle)
 {
 	rotation += angle;
 	this->transformVerticesRequired = true;
+}
+
+void Body::addForce(Vector2f f)
+{
+	this->force = f;
 }
 
 Vector2f Body::getPosition() const
@@ -165,7 +177,7 @@ void Body::setColor(sf::Color color)
 	this->color = color;
 }
 
-sf::Color Body::getColor()
+sf::Color Body::getColor() const
 {
 	return this->color;
 }

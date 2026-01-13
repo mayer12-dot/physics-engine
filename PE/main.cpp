@@ -14,8 +14,9 @@ int main() {
 	Vector2f b(x2, y2);
 
 	vector<Body*> bodies;
+	World* world = new World();
 	Body* body;
-	//Body* body2;
+	Body* body2;
 
 	//auto start = chrono::high_resolution_clock::now();
 
@@ -32,17 +33,27 @@ int main() {
 
 	//cout << math::Length(a) << endl;
 
+	Simulation simulation;
 	body = nullptr;
-	//body2 = nullptr;
-	if (Body::CreateCircle(Vector2f(300.f, 300.f), 1.0f, 50.0f, 0.5f, false, body, nullptr))
+	body2 = nullptr;
+	
+	if (Body::CreateCircle(Vector2f(300.f, 300.f), 1.0f, 50.0f, 0.5f, true, body, nullptr))
 	{
 		cout << "Circle body created successfully.\n";
+		world->AddBody(body);
 	}
 	else
 	{
 		cout << "Failed to create circle body.\n";
 	}
-
+	if (Body::CreateBox(Vector2f(600.f, 350.f), 1.0, 100, 100, 0.5, true, body2, nullptr)) {
+		cout << "Box body created successfully.\n";
+		world->AddBody(body2);
+	}
+	else
+	{
+		cout << "Failed to create box body.\n";
+	}
 	/*if (Body::CreateBox(Vector2f(500.f, 300.f), 2.0f, 100.0f, 50.0f, 0.3f, false, body2, nullptr))
 	{
 		cout << "Box body created successfully.\n";
@@ -51,9 +62,7 @@ int main() {
 	{
 		cout << "Failed to create box body.\n";
 	}*/
-	Simulation simulation;
 
-	simulation.AddBody(body);
 	for (int i = 0; i < 10; ++i) {
 		Body* body;
 		float x = rand() % 1000 + 100.f;
@@ -61,7 +70,7 @@ int main() {
 		if (Body::CreateBox(Vector2f(x, y), 1.0f, 50.f, 50.0f, 0.5f, false, body, nullptr))
 		{
 			cout << "Box body created successfully on (" << x << ", " << y << ")\n";
-			bodies.push_back(body);
+			world->AddBody(body);
 		}
 		else
 		{
@@ -72,16 +81,15 @@ int main() {
 		if (Body::CreateCircle(Vector2f(cx, cy), 1.0f, 25.0f, 0.5f, false, body, nullptr))
 		{
 			cout << "Circle body created successfully on (" << cx << ", " << cy << ")\n";
-			bodies.push_back(body);
+			world->AddBody(body);
 		}
 		else
 		{
 			cout << "Failed to create circle body.\n";
 		}
 	}
-	simulation.addBodies(bodies);
 	//simulation.AddBody(body2);
-
+	simulation.setWorld(world);
 	simulation.Run();
 
 	return 0;

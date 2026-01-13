@@ -15,9 +15,10 @@ class Body
 
 private:
 	Vector2f position;
-	Vector2f linearVelocity;
 	float rotation;
 	float angularVelocity;
+
+	Vector2f force;
 
 	bool transformVerticesRequired;
 
@@ -34,6 +35,7 @@ private:
 	sf::Color color;
 
 public:
+	Vector2f linearVelocity;
 	Shape* shape;
 	const float Mass;
 	const float Density;
@@ -66,10 +68,12 @@ public:
 
 	void Rotate(float angle);
 
+	void addForce(Vector2f f);
+
 	Vector2f getPosition() const;
 
 	void setColor(sf::Color color);
 
-	sf::Color getColor();
+	sf::Color getColor() const;
 };
 

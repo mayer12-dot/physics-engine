@@ -13,13 +13,17 @@ public:
 
 	void Run();
 
-	void initWindow();
+	
 	void AddBody(Body* body)
 	{
 		bodies.push_back(body);
 		std::cout << "Body added. Type: ";
 		body->shape->print(); 
 		cout << '\n';
+	}
+
+	void setWorld(World* w) {
+		this->world = w;
 	}
 
 	void addBodies(const vector<Body*>& newBodies)
@@ -35,11 +39,16 @@ public:
 			body->Rotate(angle);
 	}
 private:
+	World* world;
 	sf::RenderWindow window;
 	vector<Body*> bodies;
 
 	Vector2f moveDir;
+	void initWindow();
 	void HandleInput();
+	void WrapAroundScreen();
+
+	void moveBodies(Body* bodyA, Body* bodyB, Vector2f normal, float depth);
 
 	void Update(float deltaTime);
 

@@ -21,7 +21,8 @@ void Simulation::Run()
 
 		while (accumulator >= fixedDt)
 		{
-			Update(fixedDt);
+			world->moveBody(moveDir);
+			world->step(fixedDt);
 			accumulator -= fixedDt;
 		}
 
@@ -50,75 +51,43 @@ void Simulation::ResolveCollisions()
 			Body* bodyB = bodies[j];
 			Vector2f normal;
 			float depth;
+			bool collisionDetected = false;
+			Body* col1 = nullptr;
+			Body* col2 = nullptr;
 			if (bodyA->shape->type == ShapeType::Circle && bodyB->shape->type == ShapeType::Circle)
 				if (Collisions::CircleVsCircle(*bodyA, *bodyB, normal, depth)) {
-					// Simple collision response: separate the bodies
-					if (!bodyA->IsStatic && !bodyB->IsStatic) {
-						bodyA->Move(-normal * (depth / 2));
-						bodyB->Move(normal * (depth / 2));
-					}
-					else if (!bodyA->IsStatic) {
-						bodyA->Move(-normal * depth);
-					}
-					else if (!bodyB->IsStatic) {
-						bodyB->Move(normal * depth);
-					}
-					bodyA->setColor(sf::Color::Red);
-					bodyB->setColor(sf::Color::Red);
+					col1 = bodyA;
+					col2 = bodyB;
+					collisionDetected = true;
 				}
 			if (bodyA->shape->type == ShapeType::Box && bodyB->shape->type == ShapeType::Box) {
 				if (Collisions::PolygonVsPolygon(bodyA->GetTransformedVertices(), 4, bodyB->GetTransformedVertices(), 4, normal, depth))
 				{
-					if (!bodyA->IsStatic && !bodyB->IsStatic) {
-						bodyA->Move(-normal * (depth / 2));
-						bodyB->Move(normal * (depth / 2));
-					}
-					else if (!bodyA->IsStatic) {
-						bodyA->Move(-normal * depth);
-					}
-					else if (!bodyB->IsStatic) {
-						bodyB->Move(normal * depth);
-					}
-					bodyA->setColor(sf::Color::Red);
-					bodyB->setColor(sf::Color::Red);
+					col1 = bodyA;
+					col2 = bodyB;
+					collisionDetected = true;
 				}
 			}
 
 			if (bodyA->shape->type == ShapeType::Circle && bodyB->shape->type == ShapeType::Box) {
 				Circle* circleShape = static_cast<Circle*>(bodyA->shape);
 				if (Collisions::CircleVsPolygon(bodyA->getPosition(), circleShape->radius, bodyB->GetTransformedVertices(), 4, normal, depth)) {
-					if (!bodyA->IsStatic && !bodyB->IsStatic) {
-						bodyA->Move(-normal * (depth / 2));
-						bodyB->Move(normal * (depth / 2));
-					}
-					else if (!bodyA->IsStatic) {
-						bodyA->Move(-normal * depth);
-					}
-					else if (!bodyB->IsStatic) {
-						bodyB->Move(normal * depth);
-					}
-					bodyA->setColor(sf::Color::Red);
-					bodyB->setColor(sf::Color::Red);
+					col1 = bodyA;
+					col2 = bodyB;
+					collisionDetected = true;
 				}
 			}
 			if (bodyA->shape->type == ShapeType::Box && bodyB->shape->type == ShapeType::Circle) {
 				Circle* circleShape = static_cast<Circle*>(bodyB->shape);
 				if (Collisions::CircleVsPolygon(bodyB->getPosition(), circleShape->radius, bodyA->GetTransformedVertices(), 4, normal, depth)) {
-					if (!bodyA->IsStatic && !bodyB->IsStatic) {
-						bodyA->Move(normal * (depth / 2));
-						bodyB->Move(-normal * (depth / 2));
-					}
-					else if (!bodyA->IsStatic) {
-						bodyA->Move(normal * depth);
-					}
-					else if (!bodyB->IsStatic) {
-						bodyB->Move(-normal * depth);
-					}
-					bodyA->setColor(sf::Color::Red);
-					bodyB->setColor(sf::Color::Red);
+					col1 = bodyB;
+					col2 = bodyA;
+					collisionDetected = true;
 				}
 			}
-
+			if (collisionDetected) {
+				moveBodies(col1, col2, normal, depth);
+			}
 		}
 	}
 
@@ -141,6 +110,45 @@ void Simulation::HandleInput()
 		moveDir.x += 1.f;
 }
 
+void Simulation::WrapAroundScreen()
+{
+	float x = window.getSize().x;
+	float y = window.getSize().y;
+	vector<Body*> bodies = this->world->getBodies();
+	for (auto& body : bodies)
+	{
+		if (body->getPosition().x < x)
+			body->MoveTo(Vector2f(body->getPosition().x + x, body->getPosition().y));
+		else if (body->getPosition().x > x)
+			body->MoveTo(Vector2f(body->getPosition().x - x, body->getPosition().y));
+		if (body->getPosition().y < 0)
+			body->MoveTo(Vector2f(body->getPosition().x, body->getPosition().y + y));
+		else if (body->getPosition().y > y)
+			body->MoveTo(Vector2f(body->getPosition().x, body->getPosition().y - y));
+	}
+}
+
+void Simulation::moveBodies(Body* bodyA, Body* bodyB, Vector2f normal, float depth)
+{
+	if (!bodyA->IsStatic && !bodyB->IsStatic) {
+		bodyA->Move(-normal * (depth / 2));
+		bodyB->Move(normal * (depth / 2));
+	}
+	else if (!bodyA->IsStatic) {
+		bodyA->Move(-normal * depth);
+	}
+	else if (!bodyB->IsStatic) {
+		bodyB->Move(normal * depth);
+	}
+	else
+	{
+		bodyA->Move(-normal * (depth / 2));
+		bodyB->Move(normal * (depth / 2));
+	}
+	bodyA->setColor(sf::Color::Red);
+	bodyB->setColor(sf::Color::Red);
+}
+
 void Simulation::Update(float deltaTime)
 {
 	const float speed = 200.f; // px/sec
@@ -148,14 +156,14 @@ void Simulation::Update(float deltaTime)
 	if (math::Length(moveDir) > 0)
 		moveDir = math::Normalize(moveDir);
 
-	bodies[1]->setVelocity(moveDir * speed);
+	bodies[2]->setVelocity(moveDir * speed);
 	for (Body* body : bodies)
 		if (body != nullptr) {
 
 			body->Integrate(deltaTime);
 			//this->RotateBody(body, math::PI / 2.f * deltaTime);
 		}
-	
+	world->moveBody(moveDir);
 
 	ResolveCollisions();
 }
@@ -176,12 +184,8 @@ void Simulation::ProcessEvents()
 void Simulation::Render()
 {
 	window.clear(sf::Color::Black);
-	for (Body* body : bodies)
-	{
-		if (body != nullptr)
-			BodyRenderer::draw(window, *body);
-		else
-			cout << "Warning: Attempted to render a null body pointer.\n";
-	}
+	
+	BodyRenderer::render(window, *this->world);
+
 	window.display();
 }
