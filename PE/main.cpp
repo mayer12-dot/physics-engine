@@ -60,13 +60,24 @@ int main() {
 		float y = rand() % 500 + 50.f;
 		if (Body::CreateBox(Vector2f(x, y), 1.0f, 50.f, 50.0f, 0.5f, false, body, nullptr))
 		{
-			cout << "Circle body created successfully.\n";
+			cout << "Box body created successfully on (" << x << ", " << y << ")\n";
+			bodies.push_back(body);
 		}
 		else
 		{
 			cout << "Failed to create circle body.\n";
 		}
-		bodies.push_back(body);
+		float cx = rand() % 1000 + 100.f;
+		float cy = rand() % 500 + 50.f;
+		if (Body::CreateCircle(Vector2f(cx, cy), 1.0f, 25.0f, 0.5f, false, body, nullptr))
+		{
+			cout << "Circle body created successfully on (" << cx << ", " << cy << ")\n";
+			bodies.push_back(body);
+		}
+		else
+		{
+			cout << "Failed to create circle body.\n";
+		}
 	}
 	simulation.addBodies(bodies);
 	//simulation.AddBody(body2);

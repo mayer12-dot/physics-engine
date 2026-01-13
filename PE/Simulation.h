@@ -17,6 +17,9 @@ public:
 	void AddBody(Body* body)
 	{
 		bodies.push_back(body);
+		std::cout << "Body added. Type: ";
+		body->shape->print(); 
+		cout << '\n';
 	}
 
 	void addBodies(const vector<Body*>& newBodies)
@@ -32,7 +35,6 @@ public:
 			body->Rotate(angle);
 	}
 private:
-
 	sf::RenderWindow window;
 	vector<Body*> bodies;
 

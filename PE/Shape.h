@@ -1,5 +1,6 @@
 #pragma once
 #include "Vector2f.h"
+#include <iostream>
 enum class ShapeType
 {
 	Circle = 0,
@@ -12,6 +13,8 @@ class Shape
 public:
 	ShapeType type;
 	explicit Shape(ShapeType shapeType) : type(shapeType) {} // Protection from Shape s = ShapeType::Circle;
+	
+	void print();
 	virtual ~Shape() = default;
 
 	virtual float GetArea() const = 0;

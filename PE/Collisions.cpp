@@ -91,9 +91,10 @@ bool Collisions::CircleVsPolygon(const Vector2f circleCenter, float circleRadius
 
 		Vector2f edge = vb - va;
 		Vector2f axis(-edge.y, edge.x);
-		axis = math::Normalize(axis);
 		if (math::Length(axis) < 1e-6f)
 			continue;
+
+		axis = math::Normalize(axis);
 		float minA, maxA;
 		float minB, maxB;
 		ProjectVertices(polygon, count, axis, minA, maxA);
