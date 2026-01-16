@@ -14,18 +14,24 @@ void BodyRenderer::drawCircle(sf::RenderWindow& window, Body& body)
 
 void BodyRenderer::drawBox(sf::RenderWindow& window, Body& body)
 {
-	sf::VertexArray quad(sf::LinesStrip, 5); // 4 verteksa + 1 za zatvaranje
+	sf::ConvexShape quad;
+	quad.setPointCount(4); // 4 verteksa + 1 za zatvaranje kvadrata
+
+	sf::Color color = body.getColor();
+
+	if (body.IsStatic)
+		color = sf::Color(100, 100, 100); // Siva boja za staticne objekte
 
 	Vector2f* transformedVertices = body.GetTransformedVertices();
 
 	for (int i = 0; i < 4; ++i)
 	{
-		quad[i].position = sf::Vector2f(transformedVertices[i].x, transformedVertices[i].y);
-		quad[i].color = body.getColor(); // boja verteksa
+		quad.setPoint(i, sf::Vector2f(transformedVertices[i].x, transformedVertices[i].y));
 	}
-	// Dodajemo prvi verteks ponovo da zatvorimo kvadrat
-	quad[4].position = sf::Vector2f(transformedVertices[0].x, transformedVertices[0].y);
-	quad[4].color = body.getColor();
+	quad.setFillColor(sf::Color::Transparent);
+	quad.setOutlineColor(color);
+	quad.setOutlineThickness(1.0f);
+
 	window.draw(quad);
 }
 

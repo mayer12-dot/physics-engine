@@ -10,7 +10,7 @@ const float World::MaxDensity = 21.4f;	 // g/cm³
 
 World::World()
 {
-	gravity = Vector2f(0.f, 9.81f);
+	gravity = Vector2f(0.f, 700.f);
 	this->circleBodies = vector<Body*>();
 	this->boxBodies = vector<Body*>();
 }
@@ -30,12 +30,14 @@ void World::step(float dt)
 
 void World::moveBody(Vector2f dir)
 {
-	const float speed = 200.f; // px/sec
-
-	const float forceMagnitude = 100.f;
+	const float forceMagnitude = 400.f;
+	dir = math::Normalize(dir);
+	//cout << "Move direction: " << dir.x << ", " << dir.y << endl;
+	if (math::Length(dir) < 1e-6f)
+		return;
 
 	Vector2f force = dir * forceMagnitude;
-
+	//cout << "Position before force: " << this->boxBodies[1]->getPosition().x << ", " << this->boxBodies[1]->getPosition().y << endl;
 	this->boxBodies[1]->addForce(force);
 }
 
@@ -55,10 +57,10 @@ void World::collideWithWalls(float x, float y, Body*& body)
 void World::integrateBodies(float dt)
 {
 	for (Body* b : circleBodies)
-		b->Integrate(dt);
+		b->Integrate(dt, this->gravity);
 	
 	for (Body* b : boxBodies)
-		b->Integrate(dt);
+		b->Integrate(dt, this->gravity);
 }
 
 void World::detectCollisions()
@@ -86,7 +88,11 @@ void World::detectCollisions()
 			Body* bodyB = boxBodies[j];
 			Vector2f normal;
 			float depth;
-			if (Collisions::CircleVsPolygon(bodyA->getPosition(), static_cast<Circle*>(bodyA->shape)->radius, bodyB->GetTransformedVertices(), bodyB->shape->getVerticesCount(), normal, depth)) {
+			if (Collisions::CircleVsPolygon(
+				bodyA->getPosition(), static_cast<Circle*>(bodyA->shape)->radius, 
+				bodyB->getPosition(), bodyB->GetTransformedVertices(), bodyB->shape->getVerticesCount(), 
+				normal, depth)) 
+			{
 				resolveCollisions(bodyA, bodyB, normal, depth);
 
 				realisticCollisionResponse(bodyA, bodyB, normal, depth);
@@ -101,7 +107,11 @@ void World::detectCollisions()
 			Vector2f normal;
 			float depth;
 			//harcode values 4s for boxes
-			if (Collisions::PolygonVsPolygon(bodyA->GetTransformedVertices(), 4, bodyB->GetTransformedVertices(), 4, normal, depth)) {
+			if (Collisions::PolygonVsPolygon(
+				bodyA->getPosition(), bodyA->GetTransformedVertices(), 4, 
+				bodyB->getPosition(), bodyB->GetTransformedVertices(), 4, 
+				normal, depth)) 
+			{
 				resolveCollisions(bodyA, bodyB, normal, depth);
 
 				realisticCollisionResponse(bodyA, bodyB, normal, depth);
@@ -113,9 +123,10 @@ void World::detectCollisions()
 void World::resolveCollisions(Body* bodyA, Body* bodyB, Vector2f normal, float depth)
 {
 	// Simple positional correction
+	Vector2f correction = normal * depth * 0.8f;
 	if (!bodyA->IsStatic && !bodyB->IsStatic) {
-		bodyA->Move(-normal * (depth / 2));
-		bodyB->Move(normal * (depth / 2));
+		bodyA->position -= correction * (bodyB->Mass / (bodyA->Mass + bodyB->Mass));
+		bodyB->position += correction * (bodyA->Mass / (bodyA->Mass + bodyB->Mass));
 	}
 	else if (!bodyA->IsStatic) {
 		bodyA->Move(-normal * depth);
@@ -137,22 +148,20 @@ void World::realisticCollisionResponse(Body* bodyA, Body* bodyB, Vector2f normal
 {
 	Vector2f relativeVelocity = bodyB->linearVelocity - bodyA->linearVelocity;
 
+	if (math::Dot(relativeVelocity, normal) > 0)
+		return; // Bodies are moving apart
+
 	float e = std::min(bodyA->Restitution, bodyB->Restitution);
 
 	float j = -(1.f + e) * math::Dot(relativeVelocity, normal);
-	j /= (1.f / bodyA->Mass) + (1.f / bodyB->Mass);
+	j /= bodyA->inverseMass + bodyB->inverseMass;
 
-	if (!bodyA->IsStatic && !bodyB->IsStatic) {
-		bodyA->linearVelocity -= normal * (j / bodyA->Mass);
-		bodyB->linearVelocity += normal * (j / bodyB->Mass);
-	}
-	else if (!bodyA->IsStatic) {
-		bodyA->linearVelocity -= normal * (j / bodyA->Mass);
-	}
-	else if (!bodyB->IsStatic) {
-		bodyB->linearVelocity += normal * (j / bodyB->Mass);
-	}
+	Vector2f impulse = normal * j;
+
+	bodyA->linearVelocity -= impulse * bodyA->inverseMass;
+	bodyB->linearVelocity += impulse * bodyB->inverseMass;
 }
+
 
 void World::AddBody(Body* body)
 {

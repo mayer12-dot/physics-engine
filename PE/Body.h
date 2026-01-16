@@ -14,13 +14,11 @@ class Body
 {
 
 private:
-	Vector2f position;
 	float rotation;
 	float angularVelocity;
-
+	
 	Vector2f force;
 
-	bool transformVerticesRequired;
 
 	static float clamp(float value, float min, float max);
 
@@ -35,9 +33,12 @@ private:
 	sf::Color color;
 
 public:
+	Vector2f position;
+	bool transformVerticesRequired;
 	Vector2f linearVelocity;
 	Shape* shape;
 	const float Mass;
+	float inverseMass;
 	const float Density;
 	const float Restitution;
 	//const float Area;
@@ -64,7 +65,7 @@ public:
 
 	void setVelocity(Vector2f v);
 
-	void Integrate(float dt);
+	void Integrate(float dt, Vector2f gravity);
 
 	void Rotate(float angle);
 

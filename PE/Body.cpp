@@ -2,6 +2,12 @@
 Body::Body(Vector2f position, float density, float mass, float restitution, Shape* shape, bool isStatic) 
 	: Mass(mass), Density(density), Restitution(restitution), IsStatic(isStatic)
 {
+	if (isStatic || mass <= 0.0f)
+	{
+		this->inverseMass = 0.0f;
+	}
+	else
+		this->inverseMass = 1 / mass;
 	this->shape = shape;
 	this->position = position;
 	linearVelocity = Vector2f::Zero;
@@ -49,7 +55,7 @@ bool Body::CreateCircle(Vector2f position, float density, float radius, float re
 
 	float area = circle->GetArea();
 
-	if (area < World::MinBodySize)
+	/*if (area < World::MinBodySize)
 	{
 		*errorMessage = "Error: Body size is too small.";
 		return false;
@@ -71,7 +77,7 @@ bool Body::CreateCircle(Vector2f position, float density, float radius, float re
 	{
 		*errorMessage = "Error: Body density is too high.";
 		return false;
-	}
+	}*/
 
 	restitution = clamp(restitution, 0.0f, 1.0f);
 
@@ -90,7 +96,7 @@ bool Body::CreateBox(Vector2f position, float density, float width, float height
 
 	float area = box->GetArea();
 
-	if (area < World::MinBodySize)
+	/*if (area < World::MinBodySize)
 	{
 		*errorMessage = "Error: Body size is too small.";
 		return false;
@@ -112,7 +118,7 @@ bool Body::CreateBox(Vector2f position, float density, float width, float height
 	{
 		*errorMessage = "Error: Body density is too high.";
 		return false;
-	}
+	}*/
 
 	restitution = clamp(restitution, 0.0f, 1.0f);
 
@@ -144,16 +150,23 @@ void Body::setVelocity(Vector2f v)
 	linearVelocity = v;
 }
 
-void Body::Integrate(float dt)
+void Body::Integrate(float dt, Vector2f gravity)
 {
-	this->linearVelocity += force * dt;
+	//force = mass * acceleration
+	//Vector2f acceleration = this->force * this->inverseMass;
+	//this->linearVelocity += acceleration * dt;
+	this->transformVerticesRequired = true;
+	
+	if (IsStatic)
+		return;
 
+	this->linearVelocity += gravity * dt;
 	this->position += this->linearVelocity * dt;
 	this->rotation += this->angularVelocity * dt;
 
 	this->force = Vector2f::Zero;
 
-	this->transformVerticesRequired = true;
+	
 }
 
 void Body::Rotate(float angle)

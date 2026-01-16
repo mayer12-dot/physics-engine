@@ -17,7 +17,7 @@ bool Collisions::CircleVsCircle(const Body& a, const Body& b, Vector2f& normal, 
 	return false;
 }
 
-bool Collisions::PolygonVsPolygon(Vector2f* a, int countA, Vector2f* b, int countB, Vector2f& normal, float& depth)
+bool Collisions::PolygonVsPolygon(Vector2f  centerA, Vector2f* a, int countA, Vector2f centerB, Vector2f* b, int countB, Vector2f& normal, float& depth)
 {
 	normal = Vector2f::Zero;
 	depth = std::numeric_limits<float>::max();
@@ -28,6 +28,7 @@ bool Collisions::PolygonVsPolygon(Vector2f* a, int countA, Vector2f* b, int coun
 
 		Vector2f edge = vb - va;
 		Vector2f axis(-edge.y, edge.x);
+		axis = math::Normalize(axis);
 
 		float minA, maxA;
 		float minB, maxB;
@@ -51,6 +52,7 @@ bool Collisions::PolygonVsPolygon(Vector2f* a, int countA, Vector2f* b, int coun
 
 		Vector2f edge = vb - va;
 		Vector2f axis(-edge.y, edge.x);
+		axis = math::Normalize(axis);
 
 		float minA, maxA;
 		float minB, maxB;
@@ -68,11 +70,6 @@ bool Collisions::PolygonVsPolygon(Vector2f* a, int countA, Vector2f* b, int coun
 		}
 	}
 
-	depth /= math::Length(normal);
-	normal = math::Normalize(normal);
-
-	Vector2f centerA = GetArithmeticMean(a, countA);
-	Vector2f centerB = GetArithmeticMean(b, countB);
 	Vector2f centerDir = centerB - centerA;
 	if (math::Dot(centerDir, normal) < 0)
 		normal = -normal;
@@ -80,7 +77,7 @@ bool Collisions::PolygonVsPolygon(Vector2f* a, int countA, Vector2f* b, int coun
 	return true;
 }
 
-bool Collisions::CircleVsPolygon(const Vector2f circleCenter, float circleRadius, Vector2f* polygon, int count, Vector2f& normal, float& depth)
+bool Collisions::CircleVsPolygon(const Vector2f circleCenter, float circleRadius, Vector2f polygonCenter, Vector2f* polygon, int count, Vector2f& normal, float& depth)
 {
 	normal = Vector2f::Zero;
 	depth = std::numeric_limits<float>::max();
@@ -91,10 +88,12 @@ bool Collisions::CircleVsPolygon(const Vector2f circleCenter, float circleRadius
 
 		Vector2f edge = vb - va;
 		Vector2f axis(-edge.y, edge.x);
+
 		if (math::Length(axis) < 1e-6f)
 			continue;
 
 		axis = math::Normalize(axis);
+
 		float minA, maxA;
 		float minB, maxB;
 		ProjectVertices(polygon, count, axis, minA, maxA);
@@ -114,6 +113,8 @@ bool Collisions::CircleVsPolygon(const Vector2f circleCenter, float circleRadius
 	int closestVertexIndex = FindClosestVertexIndex(circleCenter, polygon, count);
 	Vector2f closestVertex = polygon[closestVertexIndex];
 	Vector2f axis = closestVertex - circleCenter;
+	if (math::Length(axis) < 1e-6f)
+		return false;
 	axis = math::Normalize(axis);
 	float minA, maxA;
 	float minB, maxB;
@@ -131,10 +132,7 @@ bool Collisions::CircleVsPolygon(const Vector2f circleCenter, float circleRadius
 		normal = axis;
 	}
 
-	normal = math::Normalize(normal);
-
-	Vector2f centerPolygon = GetArithmeticMean(polygon, count);
-	Vector2f centerDir = centerPolygon - circleCenter;
+	Vector2f centerDir = polygonCenter - circleCenter;
 	if (math::Dot(centerDir, normal) < 0)
 		normal = -normal;
 	return true;

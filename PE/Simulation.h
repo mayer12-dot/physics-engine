@@ -13,47 +13,24 @@ public:
 
 	void Run();
 
-	
-	void AddBody(Body* body)
-	{
-		bodies.push_back(body);
-		std::cout << "Body added. Type: ";
-		body->shape->print(); 
-		cout << '\n';
-	}
-
 	void setWorld(World* w) {
 		this->world = w;
 	}
 
-	void addBodies(const vector<Body*>& newBodies)
-	{
-		bodies.insert(bodies.end(), newBodies.begin(), newBodies.end());
-	}
-
-	void ResolveCollisions();
-
-	void RotateBody(Body* body, float angle)
-	{
-		if (body != nullptr)
-			body->Rotate(angle);
-	}
 private:
+	bool leftButtonPressed = false;
+	bool rightButtonPressed = false;
+
 	World* world;
 	sf::RenderWindow window;
-	vector<Body*> bodies;
 
 	Vector2f moveDir;
 	void initWindow();
 	void HandleInput();
-	void WrapAroundScreen();
-
-	void moveBodies(Body* bodyA, Body* bodyB, Vector2f normal, float depth);
-
-	void Update(float deltaTime);
 
 	void ProcessEvents();
 
 	void Render();
+
 };
 
