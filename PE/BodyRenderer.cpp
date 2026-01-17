@@ -17,19 +17,20 @@ void BodyRenderer::drawBox(sf::RenderWindow& window, Body& body)
 	sf::ConvexShape quad;
 	quad.setPointCount(4); // 4 verteksa + 1 za zatvaranje kvadrata
 
-	sf::Color color = body.getColor();
+	sf::Color outlineColor = body.getColor();
+	sf::Color color = sf::Color::Transparent;
 
 	if (body.IsStatic)
 		color = sf::Color(100, 100, 100); // Siva boja za staticne objekte
-
+	
 	Vector2f* transformedVertices = body.GetTransformedVertices();
 
 	for (int i = 0; i < 4; ++i)
 	{
 		quad.setPoint(i, sf::Vector2f(transformedVertices[i].x, transformedVertices[i].y));
 	}
-	quad.setFillColor(sf::Color::Transparent);
-	quad.setOutlineColor(color);
+	quad.setFillColor(color);
+	quad.setOutlineColor(outlineColor);
 	quad.setOutlineThickness(1.0f);
 
 	window.draw(quad);

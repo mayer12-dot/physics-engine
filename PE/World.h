@@ -41,6 +41,9 @@ private:
 	void resolveCollisions(Body* bodyA, Body* bodyB, Vector2f normal, float depth);
 	void realisticCollisionResponse(Body* bodyA, Body* bodyB, Vector2f normal, float depth);
 
+	void sortBoxes();
+	void sortCircles();
+
 	Vector2f gravity;
 	vector<Body*> circleBodies;
 	vector<Body*> boxBodies;

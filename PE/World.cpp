@@ -17,6 +17,8 @@ World::World()
 
 void World::step(float dt)
 {
+	this->sortBoxes();
+	this->sortCircles();
 	this->integrateBodies(dt);
 	this->detectCollisions();
 
@@ -122,23 +124,32 @@ void World::detectCollisions()
 
 void World::resolveCollisions(Body* bodyA, Body* bodyB, Vector2f normal, float depth)
 {
-	// Simple positional correction
-	Vector2f correction = normal * depth * 0.8f;
-	if (!bodyA->IsStatic && !bodyB->IsStatic) {
+	Vector2f correction = normal * depth;
+	if (!bodyA->IsStatic && !bodyA->moved && !bodyB->IsStatic && !bodyB->moved) {
 		bodyA->position -= correction * (bodyB->Mass / (bodyA->Mass + bodyB->Mass));
 		bodyB->position += correction * (bodyA->Mass / (bodyA->Mass + bodyB->Mass));
 	}
-	else if (!bodyA->IsStatic) {
+	else if (!bodyA->IsStatic && !bodyA->moved) {
 		bodyA->Move(-normal * depth);
 	}
-	else if (!bodyB->IsStatic) {
+	else if (!bodyB->IsStatic && !bodyB->moved) {
 		bodyB->Move(normal * depth);
 	}
-	else
-	{
-		bodyA->Move(-normal * (depth / 2));
-		bodyB->Move(normal * (depth / 2));
-	}
+	//const float percent = 0.8f;   // 80% korekcije
+	//const float slop = 0.01f;     // tolerancija
+
+	//float correctedDepth = std::max(depth - slop, 0.0f);
+	//Vector2f correction = normal * correctedDepth;
+
+	//float invMassA = bodyA->IsStatic || bodyA->moved ? 0.0f : 1.0f / bodyA->Mass;
+	//float invMassB = bodyB->IsStatic || bodyA->moved ? 0.0f : 1.0f / bodyB->Mass;
+	//float sumInvMass = invMassA + invMassB;
+
+	//if (sumInvMass == 0.0f)
+	//	return; // static-static -> ignore
+
+	//bodyA->position -= correction * (invMassA / sumInvMass);
+	//bodyB->position += correction * (invMassB / sumInvMass);
 	// Change color to indicate collision
 	bodyA->setColor(sf::Color::Red);
 	bodyB->setColor(sf::Color::Red);
@@ -148,7 +159,7 @@ void World::realisticCollisionResponse(Body* bodyA, Body* bodyB, Vector2f normal
 {
 	Vector2f relativeVelocity = bodyB->linearVelocity - bodyA->linearVelocity;
 
-	if (math::Dot(relativeVelocity, normal) > 0)
+	if (math::Dot(relativeVelocity, normal) > -0.01f)
 		return; // Bodies are moving apart
 
 	float e = std::min(bodyA->Restitution, bodyB->Restitution);
@@ -160,6 +171,24 @@ void World::realisticCollisionResponse(Body* bodyA, Body* bodyB, Vector2f normal
 
 	bodyA->linearVelocity -= impulse * bodyA->inverseMass;
 	bodyB->linearVelocity += impulse * bodyB->inverseMass;
+}
+
+void World::sortBoxes()
+{
+	std::sort(boxBodies.begin(), boxBodies.end(),
+		[](const Body* a, const Body* b)
+		{
+			return a->getPosition().y > b->getPosition().y; // najdonji prvi
+		});
+}
+
+void World::sortCircles()
+{
+	std::sort(circleBodies.begin(), circleBodies.end(),
+		[](const Body* a, const Body* b)
+		{
+			return a->getPosition().y > b->getPosition().y; // najdonji prvi
+		});
 }
 
 

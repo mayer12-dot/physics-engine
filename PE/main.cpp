@@ -38,6 +38,7 @@ int main() {
 	Body* ground;
 	if (Body::CreateBox(Vector2f(600.f, 670.f), 0.f, 1000.f, 40.f, 1.f, true, ground, nullptr))
 	{
+		ground->setColor(sf::Color(150, 75, 0));
 		world->AddBody(ground);
 	}
 	else

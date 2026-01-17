@@ -20,6 +20,8 @@ private:
 	Vector2f force;
 
 
+	void resetMovementFlags();
+
 	static float clamp(float value, float min, float max);
 
 	Body(Vector2f position, float density, float mass, float restitution, Shape* shape, bool isStatic);
@@ -33,6 +35,11 @@ private:
 	sf::Color color;
 
 public:
+	bool moved = false;
+	bool movableRight;
+	bool movableLeft;
+	bool movableUp;
+	bool movableDown;
 	Vector2f position;
 	bool transformVerticesRequired;
 	Vector2f linearVelocity;

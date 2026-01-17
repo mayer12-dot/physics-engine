@@ -135,6 +135,16 @@ bool Body::CreatePolygon(Vector2f position, float density, Vector2f* vertices, i
 
 void Body::Move(Vector2f v)
 {
+	if (v.x > 0)
+		movableRight = 1;
+	else if (v.x < 0)
+		movableLeft = 1;
+	if (v.y > 0)
+		movableDown = 1;
+	else if (v.y < 0)
+		movableUp = 1;
+
+	moved = true;
 	position += v;
 	this->transformVerticesRequired = true;
 }
@@ -166,7 +176,7 @@ void Body::Integrate(float dt, Vector2f gravity)
 
 	this->force = Vector2f::Zero;
 
-	
+	this->resetMovementFlags();
 }
 
 void Body::Rotate(float angle)
@@ -193,6 +203,15 @@ void Body::setColor(sf::Color color)
 sf::Color Body::getColor() const
 {
 	return this->color;
+}
+
+void Body::resetMovementFlags()
+{
+	movableRight = false;
+	movableLeft = false;
+	movableUp = false;
+	movableDown = false;
+	moved = false;
 }
 
 float Body::clamp(float value, float min, float max)
