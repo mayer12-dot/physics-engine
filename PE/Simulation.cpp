@@ -5,6 +5,18 @@ Simulation::Simulation()
 	initWindow();
 }
 
+sf::RenderWindow Simulation::window;
+
+int Simulation::getWindowHight()
+{
+	return window.getSize().y;
+}
+
+int Simulation::getWindowWidth()
+{
+	return window.getSize().x;
+}
+
 void Simulation::Run()
 {
 	const float fixedDt = 1.0f / 60.0f;
@@ -64,7 +76,7 @@ void Simulation::HandleInput()
 			string* errorMessage = nullptr;
 			Vector2f mousePos = Vector2f(static_cast<float>(sf::Mouse::getPosition(window).x),
 				static_cast<float>(sf::Mouse::getPosition(window).y));
-			Body::CreateBox(mousePos, 0.001, 50, 50, 0.5, false, body, errorMessage);
+			Body::CreateBox(mousePos, 0.001, 50, 50, 0.7, false, body, errorMessage);
 			world->AddBody(body);
 			leftButtonPressed = true;
 		}

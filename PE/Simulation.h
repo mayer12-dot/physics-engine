@@ -11,6 +11,10 @@ class Simulation
 public:
 	Simulation();
 
+	static int getWindowHight();
+
+	static int getWindowWidth();
+
 	void Run();
 
 	void setWorld(World* w) {
@@ -22,7 +26,7 @@ private:
 	bool rightButtonPressed = false;
 
 	World* world;
-	sf::RenderWindow window;
+	static sf::RenderWindow window;
 
 	Vector2f moveDir;
 	void initWindow();
