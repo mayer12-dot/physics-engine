@@ -61,4 +61,17 @@ void BodyRenderer::render(sf::RenderWindow& window, World& world)
 	for (Body* b : x) {
 		draw(window, *b);
 	}
+	auto y = world.contactPoints;
+	for (Vector2f* point : y) {
+		renderDebugContacts(*point, window);
+	}
+}
+
+void BodyRenderer::renderDebugContacts(Vector2f& vec, sf::RenderWindow& window)
+{
+	sf::CircleShape contactPointShape(3.f);
+	contactPointShape.setFillColor(sf::Color::Yellow);
+	contactPointShape.setOrigin(3.f, 3.f);
+	contactPointShape.setPosition(vec.x, vec.y);
+	window.draw(contactPointShape);
 }

@@ -37,7 +37,8 @@ public:
 
 	void moveBody(Vector2f dir);
 
-	bool Collide(Body* bodyA, Body* bodyB, Vector2f& normal, float& depth);
+	vector<Vector2f*> contactPoints; // for debug rendering
+	
 private:
 	
 	void integrateBodies(float dt);

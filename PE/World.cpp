@@ -14,6 +14,7 @@ World::World()
 	gravity = Vector2f(0.f, 700.f);
 	this->allBodies = vector<Body*>();
 	this->contacts = vector<CollisionManifold*>();
+	this->contactPoints = vector<Vector2f*>();
 }
 
 void World::step(float dt, int iterations)
@@ -43,35 +44,7 @@ void World::moveBody(Vector2f dir)
 	this->allBodies[1]->addForce(force);
 }
 
-bool World::Collide(Body* bodyA, Body* bodyB, Vector2f& normal, float& depth)
-{
-	if (bodyA->shape->type == ShapeType::Circle && bodyB->shape->type == ShapeType::Circle) {
-		return Collisions::CircleVsCircle(*bodyA, *bodyB, normal, depth);
-	}
-	else if (bodyA->shape->type == ShapeType::Box && bodyB->shape->type == ShapeType::Box) {
-		return Collisions::PolygonVsPolygon(
-			bodyA->getPosition(), bodyA->GetTransformedVertices(), 4,
-			bodyB->getPosition(), bodyB->GetTransformedVertices(), 4,
-			normal, depth);
-	}
-	else if (bodyA->shape->type == ShapeType::Circle && bodyB->shape->type == ShapeType::Box) {
-		return Collisions::CircleVsPolygon(
-			bodyA->getPosition(), static_cast<Circle*>(bodyA->shape)->radius,
-			bodyB->getPosition(), bodyB->GetTransformedVertices(), bodyB->shape->getVerticesCount(),
-			normal, depth);
-	}
-	else if (bodyA->shape->type == ShapeType::Box && bodyB->shape->type == ShapeType::Circle) {
-		if (Collisions::CircleVsPolygon(
-			bodyB->getPosition(), static_cast<Circle*>(bodyB->shape)->radius,
-			bodyA->getPosition(), bodyA->GetTransformedVertices(), bodyA->shape->getVerticesCount(),
-			normal, depth))
-		{
 
-			normal = -normal; // Invert normal for correct response
-			return true;
-		}
-	}
-}
 
 void World::integrateBodies(float dt)
 {
@@ -89,6 +62,7 @@ void World::integrateBodies(float dt)
 
 void World::detectCollisions()
 {
+	contactPoints.erase(contactPoints.begin(), contactPoints.end());
 	for (auto& body : allBodies)
 	if (body->shape->type == ShapeType::Box)
 		body->setColor(sf::Color::Blue);
@@ -99,11 +73,16 @@ void World::detectCollisions()
 		Body* bodyA = allBodies[i];
 		for (size_t j = i + 1; j < allBodies.size(); j++) {
 			Body* bodyB = allBodies[j];
-			Vector2f normal = Vector2f::Zero;
-			float depth = 0.f;
+			Vector2f normal;
+			float depth;
 			
-			if (this->Collide(bodyA, bodyB, normal, depth)) {
-				CollisionManifold* collision = new CollisionManifold(bodyA, bodyB, normal, depth, Vector2f::Zero, Vector2f::Zero, 0);
+			if (Collisions::Collide(bodyA, bodyB, normal, depth)) {
+
+				Vector2f cp1, cp2;
+				int contactCount;
+				Collisions::FindContactPoints(*bodyA, *bodyB, cp1, cp2, contactCount);
+				
+				CollisionManifold* collision = new CollisionManifold(bodyA, bodyB, normal, depth, cp1, cp2, contactCount);
 
 				this->resolveCollisions(collision);
 
@@ -123,6 +102,9 @@ void World::detectCollisions()
 
 void World::resolveCollisions(CollisionManifold* collision)
 {
+	this->contactPoints.push_back(&collision->contactPoint1);
+	if (collision->contactPointCount == 2)
+		this->contactPoints.push_back(&collision->contactPoint2);
 	Body* bodyA = collision->A;
 	Body* bodyB = collision->B;
 	Vector2f normal = collision->normal;

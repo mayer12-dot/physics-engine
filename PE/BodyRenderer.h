@@ -12,5 +12,7 @@ public:
 	static void draw(sf::RenderWindow& window, Body& body);
 
 	static void render(sf::RenderWindow& window, World& world);
+
+	static void renderDebugContacts(Vector2f& vec, sf::RenderWindow& window);
 };
 

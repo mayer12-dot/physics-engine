@@ -1,6 +1,69 @@
 #include "Collisions.h"
 #include "Math.h"
 
+void Collisions::FindContactPoints(const Body& bodyA, const Body& bodyB, Vector2f& cp1, Vector2f& cp2, int& contactCount)
+{
+	cp1 = Vector2f::Zero;
+	cp2 = Vector2f::Zero;
+	contactCount = 0;
+
+	if (bodyA.shape->type == ShapeType::Circle && bodyB.shape->type == ShapeType::Circle) {
+		Circle& circleA = static_cast<Circle&>(*bodyA.shape);
+		Circle& circleB = static_cast<Circle&>(*bodyB.shape);
+		FindContactPoint(bodyA.getPosition(), circleA.radius, bodyB.getPosition(), circleB.radius, cp1);
+		cp2 = cp1;
+		contactCount = 1;
+	}
+	else if (bodyA.shape->type == ShapeType::Box && bodyB.shape->type == ShapeType::Box) {
+		
+	}
+	else if (bodyA.shape->type == ShapeType::Circle && bodyB.shape->type == ShapeType::Box) {
+		
+	}
+	else if (bodyA.shape->type == ShapeType::Box && bodyB.shape->type == ShapeType::Circle) {
+		
+	}
+}
+
+void Collisions::FindContactPoint(const Vector2f centerA, const float radiusA, const Vector2f centerB, const float radiusB, Vector2f& cp)
+{
+	Vector2f dir = centerB - centerA;
+	dir = math::Normalize(dir);
+	cp = centerA + dir * radiusA;
+}
+
+bool Collisions::Collide(Body* bodyA, Body* bodyB, Vector2f& normal, float& depth)
+{
+	normal = Vector2f::Zero;
+	depth = 0.f;
+	if (bodyA->shape->type == ShapeType::Circle && bodyB->shape->type == ShapeType::Circle) {
+		return Collisions::CircleVsCircle(*bodyA, *bodyB, normal, depth);
+	}
+	else if (bodyA->shape->type == ShapeType::Box && bodyB->shape->type == ShapeType::Box) {
+		return Collisions::PolygonVsPolygon(
+			bodyA->getPosition(), bodyA->GetTransformedVertices(), 4,
+			bodyB->getPosition(), bodyB->GetTransformedVertices(), 4,
+			normal, depth);
+	}
+	else if (bodyA->shape->type == ShapeType::Circle && bodyB->shape->type == ShapeType::Box) {
+		return Collisions::CircleVsPolygon(
+			bodyA->getPosition(), static_cast<Circle*>(bodyA->shape)->radius,
+			bodyB->getPosition(), bodyB->GetTransformedVertices(), bodyB->shape->getVerticesCount(),
+			normal, depth);
+	}
+	else if (bodyA->shape->type == ShapeType::Box && bodyB->shape->type == ShapeType::Circle) {
+		if (Collisions::CircleVsPolygon(
+			bodyB->getPosition(), static_cast<Circle*>(bodyB->shape)->radius,
+			bodyA->getPosition(), bodyA->GetTransformedVertices(), bodyA->shape->getVerticesCount(),
+			normal, depth))
+		{
+
+			normal = -normal; // Invert normal for correct response
+			return true;
+		}
+	}
+}
+
 bool Collisions::CircleVsCircle(const Body& a, const Body& b, Vector2f& normal, float& depth)
 {
 	float distance = math::Distance(a.getPosition(), b.getPosition());
@@ -179,17 +242,4 @@ int Collisions::FindClosestVertexIndex(const Vector2f point, Vector2f* vertices,
 		}
 	}
 	return resultIndex;
-}
-
-Vector2f Collisions::GetArithmeticMean(Vector2f* vertices, int count)
-{
-	float sumX = 0.0f;
-	float sumY = 0.0f;
-
-	for (int i = 0; i < count; i++) {
-		sumX += vertices[i].x;
-		sumY += vertices[i].y;
-	}
-
-	return Vector2f(sumX / count, sumY / count);
 }
