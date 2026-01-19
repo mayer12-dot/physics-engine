@@ -3,6 +3,7 @@
 #include "Shape.h"
 #include <vector>
 #include "Math.h"
+#include "CollisionManifold.h"
 
 class Body; // Forward declaration
 
@@ -15,6 +16,9 @@ public:
 
 	static const float MinDensity;
 	static const float MaxDensity;
+
+	static const int MinIterations = 1;
+	static const int MaxIterations = 128;
 
 	World();
 
@@ -29,22 +33,23 @@ public:
 	std::vector<Body*> getBodies();
 
 	//update metode
-	void step(float dt);
+	void step(float dt, int iterations);
 
 	void moveBody(Vector2f dir);
 
-	void collideWithWalls(float x, float y, Body*& body);
+	bool Collide(Body* bodyA, Body* bodyB, Vector2f& normal, float& depth);
 private:
 	
 	void integrateBodies(float dt);
 	void detectCollisions();
-	void resolveCollisions(Body* bodyA, Body* bodyB, Vector2f normal, float depth);
-	void realisticCollisionResponse(Body* bodyA, Body* bodyB, Vector2f normal, float depth);
+	void resolveCollisions(CollisionManifold* collision);
+	void realisticCollisionResponse(CollisionManifold* collision);
 
 	void sortAllBodies();
 
 	Vector2f gravity;
 	vector<Body*> allBodies;
+	vector<CollisionManifold*> contacts;
 	Vector2f moveDir;
 };
 

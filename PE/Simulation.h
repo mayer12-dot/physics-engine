@@ -28,6 +28,9 @@ private:
 	World* world;
 	static sf::RenderWindow window;
 
+	sf::Clock simClock;
+	sf::Time elapsedTime;
+
 	Vector2f moveDir;
 	void initWindow();
 	void HandleInput();

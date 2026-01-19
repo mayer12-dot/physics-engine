@@ -79,7 +79,7 @@ bool Body::CreateCircle(Vector2f position, float density, float radius, float re
 		return false;
 	}*/
 
-	restitution = clamp(restitution, 0.0f, 1.0f);
+	restitution = math::Clamp(restitution, 0.0f, 1.0f);
 
 	float mass = density * area;
 
@@ -120,7 +120,7 @@ bool Body::CreateBox(Vector2f position, float density, float width, float height
 		return false;
 	}*/
 
-	restitution = clamp(restitution, 0.0f, 1.0f);
+	restitution = math::Clamp(restitution, 0.0f, 1.0f);
 
 	float mass = density * area;
 
@@ -195,6 +195,39 @@ Vector2f Body::getPosition() const
 	return position;
 }
 
+AABB Body::getAABB()
+{
+	if (shape->type == ShapeType::Box || shape->type == ShapeType::Polygon)
+	{
+		const Vector2f* vertices = this->GetTransformedVertices();
+		float minX = vertices[0].x;
+		float maxX = vertices[0].x;
+		float minY = vertices[0].y;
+		float maxY = vertices[0].y;
+		int count = shape->getVerticesCount();
+		for (int i = 1; i < count; i++)
+		{
+			if (vertices[i].x < minX) minX = vertices[i].x;
+			if (vertices[i].x > maxX) maxX = vertices[i].x;
+			if (vertices[i].y < minY) minY = vertices[i].y;
+			if (vertices[i].y > maxY) maxY = vertices[i].y;
+		}
+		return AABB(Vector2f(minX, minY), Vector2f(maxX, maxY));
+	}
+	else if (shape->type == ShapeType::Circle)
+	{
+		Circle* circle = static_cast<Circle*>(shape);
+		float radius = circle->radius;
+		return AABB(Vector2f(position.x - radius, position.y - radius),
+					Vector2f(position.x + radius, position.y + radius));
+	}
+	else
+	{
+		// For other shapes, return a default AABB (could be improved)
+		return AABB(position, position);
+	}
+}
+
 void Body::setColor(sf::Color color)
 {
 	this->color = color;
@@ -212,11 +245,4 @@ void Body::resetMovementFlags()
 	movableUp = false;
 	movableDown = false;
 	moved = false;
-}
-
-float Body::clamp(float value, float min, float max)
-{
-	if (value < min) return min;
-	if (value > max) return max;
-	return value;
 }

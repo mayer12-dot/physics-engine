@@ -1,7 +1,6 @@
 #pragma once
 #include "Vector2f.h"
 
-
 namespace math
 {
 	constexpr float PI = 3.14159265358979323846f;
@@ -15,5 +14,13 @@ namespace math
 	float Dot(Vector2f a, Vector2f b);
 
 	float Cross(Vector2f a, Vector2f b);
+
+	template<typename T>
+	T Clamp(T value, T min, T max)
+	{
+		if (value < min) return min;
+		if (value > max) return max;
+		return value;
+	}
 };
 

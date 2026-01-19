@@ -33,10 +33,9 @@ void Simulation::Run()
 
 		while (accumulator >= fixedDt)
 		{
-			int steps = 4;
-			float dtSub = fixedDt / steps;
-			for (int i = 0; i < steps; i++)
-				world->step(dtSub);
+			simClock.restart();
+			world->step(fixedDt, 10);
+			this->elapsedTime = simClock.getElapsedTime();
 			accumulator -= fixedDt;
 		}
 
@@ -54,6 +53,11 @@ void Simulation::initWindow()
 void Simulation::HandleInput()
 {
 	moveDir = { 0.f, 0.f };
+	sf::Keyboard::setVirtualKeyboardVisible(true);
+	if (sf::Keyboard::isKeyPressed(sf::Keyboard::Tilde)) {
+		cout << "Body Count: " << world->getBodyCount() << '\n';
+		cout << "Elapsed Time per Step: " << this->elapsedTime.asMicroseconds() << " Ms\n";
+	}
 
 	if (sf::Keyboard::isKeyPressed(sf::Keyboard::Up))
 		moveDir.y -= 1.f;
@@ -76,9 +80,12 @@ void Simulation::HandleInput()
 			string* errorMessage = nullptr;
 			Vector2f mousePos = Vector2f(static_cast<float>(sf::Mouse::getPosition(window).x),
 				static_cast<float>(sf::Mouse::getPosition(window).y));
-			Body::CreateBox(mousePos, 0.001, 50, 50, 0.7, false, body, errorMessage);
-			world->AddBody(body);
-			leftButtonPressed = true;
+			if (mousePos.x > 0 && mousePos.x < window.getSize().x &&
+				mousePos.y > 0 && mousePos.y < window.getSize().y) {
+				Body::CreateBox(mousePos, 0.001, 50, 50, 0.7, false, body, errorMessage);
+				world->AddBody(body);
+				leftButtonPressed = true;
+			}
 		}
 	}
 	else

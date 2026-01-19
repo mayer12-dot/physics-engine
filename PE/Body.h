@@ -7,6 +7,7 @@
 #include "Shape.h"
 #include "Box.h"
 #include "Circle.h"
+#include "AABB.h"
 
 using namespace std;
 
@@ -22,8 +23,6 @@ private:
 
 	void resetMovementFlags();
 
-	static float clamp(float value, float min, float max);
-
 	Body(Vector2f position, float density, float mass, float restitution, Shape* shape, bool isStatic);
 
 	//void CreateBoxVertices(float width, float height);
@@ -35,6 +34,7 @@ private:
 	sf::Color color;
 
 public:
+	//add AABB aabb if needed
 	bool moved = false;
 	bool movableRight;
 	bool movableLeft;
@@ -79,6 +79,8 @@ public:
 	void addForce(Vector2f f);
 
 	Vector2f getPosition() const;
+
+	AABB getAABB();
 
 	void setColor(sf::Color color);
 

@@ -13,13 +13,21 @@ World::World()
 {
 	gravity = Vector2f(0.f, 700.f);
 	this->allBodies = vector<Body*>();
+	this->contacts = vector<CollisionManifold*>();
 }
 
-void World::step(float dt)
+void World::step(float dt, int iterations)
 {
-	this->sortAllBodies();
-	this->integrateBodies(dt);
-	this->detectCollisions();
+	iterations = math::Clamp(iterations, MinIterations, MaxIterations);
+
+	float subDt = dt / static_cast<float>(iterations);
+	for (size_t i = 0; i < iterations; i++)
+	{
+		this->integrateBodies(subDt);
+		this->sortAllBodies();
+		this->detectCollisions();
+	}
+	
 }
 
 void World::moveBody(Vector2f dir)
@@ -35,18 +43,35 @@ void World::moveBody(Vector2f dir)
 	this->allBodies[1]->addForce(force);
 }
 
-void World::collideWithWalls(float x, float y, Body*& body)
+bool World::Collide(Body* bodyA, Body* bodyB, Vector2f& normal, float& depth)
 {
-	if (body->getPosition().x < 0)
-		body->MoveTo(Vector2f(body->getPosition().x + x, body->getPosition().y));
-	else if (body->getPosition().x > x)
-		body->MoveTo(Vector2f(body->getPosition().x - x, body->getPosition().y));
-	if (body->getPosition().y < 0)
-		body->MoveTo(Vector2f(body->getPosition().x, body->getPosition().y + y));
-	else if (body->getPosition().y > y)
-		body->MoveTo(Vector2f(body->getPosition().x, body->getPosition().y - y));
-}
+	if (bodyA->shape->type == ShapeType::Circle && bodyB->shape->type == ShapeType::Circle) {
+		return Collisions::CircleVsCircle(*bodyA, *bodyB, normal, depth);
+	}
+	else if (bodyA->shape->type == ShapeType::Box && bodyB->shape->type == ShapeType::Box) {
+		return Collisions::PolygonVsPolygon(
+			bodyA->getPosition(), bodyA->GetTransformedVertices(), 4,
+			bodyB->getPosition(), bodyB->GetTransformedVertices(), 4,
+			normal, depth);
+	}
+	else if (bodyA->shape->type == ShapeType::Circle && bodyB->shape->type == ShapeType::Box) {
+		return Collisions::CircleVsPolygon(
+			bodyA->getPosition(), static_cast<Circle*>(bodyA->shape)->radius,
+			bodyB->getPosition(), bodyB->GetTransformedVertices(), bodyB->shape->getVerticesCount(),
+			normal, depth);
+	}
+	else if (bodyA->shape->type == ShapeType::Box && bodyB->shape->type == ShapeType::Circle) {
+		if (Collisions::CircleVsPolygon(
+			bodyB->getPosition(), static_cast<Circle*>(bodyB->shape)->radius,
+			bodyA->getPosition(), bodyA->GetTransformedVertices(), bodyA->shape->getVerticesCount(),
+			normal, depth))
+		{
 
+			normal = -normal; // Invert normal for correct response
+			return true;
+		}
+	}
+}
 
 void World::integrateBodies(float dt)
 {
@@ -54,7 +79,8 @@ void World::integrateBodies(float dt)
 	int y = Simulation::getWindowHight();
 	for (auto& body : allBodies)
 	{
-		if (body->position.y > y || body->position.x < 0 || body->position.x > x)
+		AABB aabb = body->getAABB();
+		if (aabb.Min.y > y || aabb.Max.x < 0 || aabb.Min.x > x)
 			this->RemoveBody(body);
 		body->Integrate(dt, gravity);
 	}
@@ -73,41 +99,34 @@ void World::detectCollisions()
 		Body* bodyA = allBodies[i];
 		for (size_t j = i + 1; j < allBodies.size(); j++) {
 			Body* bodyB = allBodies[j];
-			Vector2f normal;
-			float depth;
-			bool collisionDetected = false;
-			if (bodyA->shape->type == ShapeType::Circle && bodyB->shape->type == ShapeType::Circle) {
-				collisionDetected = Collisions::CircleVsCircle(*bodyA, *bodyB, normal, depth);
-			}
-			else if (bodyA->shape->type == ShapeType::Box && bodyB->shape->type == ShapeType::Box) {
-				collisionDetected = Collisions::PolygonVsPolygon(
-					bodyA->getPosition(), bodyA->GetTransformedVertices(), 4,
-					bodyB->getPosition(), bodyB->GetTransformedVertices(), 4,
-					normal, depth);
-			}
-			else if (bodyA->shape->type == ShapeType::Circle && bodyB->shape->type == ShapeType::Box) {
-				collisionDetected = Collisions::CircleVsPolygon(
-					bodyA->getPosition(), static_cast<Circle*>(bodyA->shape)->radius,
-					bodyB->getPosition(), bodyB->GetTransformedVertices(), bodyB->shape->getVerticesCount(),
-					normal, depth);
-			}
-			else if (bodyA->shape->type == ShapeType::Box && bodyB->shape->type == ShapeType::Circle) {
-				collisionDetected = Collisions::CircleVsPolygon(
-					bodyB->getPosition(), static_cast<Circle*>(bodyB->shape)->radius,
-					bodyA->getPosition(), bodyA->GetTransformedVertices(), bodyA->shape->getVerticesCount(),
-					normal, depth);
-				normal = -normal; // Invert normal for correct response
-			}
-			if (collisionDetected) {
-				resolveCollisions(bodyA, bodyB, normal, depth);
-				realisticCollisionResponse(bodyA, bodyB, normal, depth);
+			Vector2f normal = Vector2f::Zero;
+			float depth = 0.f;
+			
+			if (this->Collide(bodyA, bodyB, normal, depth)) {
+				CollisionManifold* collision = new CollisionManifold(bodyA, bodyB, normal, depth, Vector2f::Zero, Vector2f::Zero, 0);
+
+				this->resolveCollisions(collision);
+
+				this->contacts.push_back(collision);
+
+				//realisticCollisionResponse(collision);
 			}
 		}
 	}
+
+	for (auto& contact : contacts)
+	{
+		this->realisticCollisionResponse(contact);
+	}
+	contacts.erase(contacts.begin(), contacts.end());
 }
 
-void World::resolveCollisions(Body* bodyA, Body* bodyB, Vector2f normal, float depth)
+void World::resolveCollisions(CollisionManifold* collision)
 {
+	Body* bodyA = collision->A;
+	Body* bodyB = collision->B;
+	Vector2f normal = collision->normal;
+	float depth = collision->penetrationDepth;
 	Vector2f correction = normal * depth;
 	if (!bodyA->IsStatic && !bodyA->moved && !bodyB->IsStatic && !bodyB->moved) {
 		bodyA->position -= correction * (bodyB->Mass / (bodyA->Mass + bodyB->Mass));
@@ -139,8 +158,13 @@ void World::resolveCollisions(Body* bodyA, Body* bodyB, Vector2f normal, float d
 	bodyB->setColor(sf::Color::Red);
 }
 
-void World::realisticCollisionResponse(Body* bodyA, Body* bodyB, Vector2f normal, float depth)
+void World::realisticCollisionResponse(CollisionManifold* collision)
 {
+	Body* bodyA = collision->A;
+	Body* bodyB = collision->B;
+	Vector2f normal = collision->normal;
+	float depth = collision->penetrationDepth;
+
 	Vector2f relativeVelocity = bodyB->linearVelocity - bodyA->linearVelocity;
 
 	if (math::Dot(relativeVelocity, normal) > -0.01f)
