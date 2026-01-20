@@ -71,8 +71,17 @@ void World::detectCollisions()
 	for (size_t i = 0; i < allBodies.size(); i++)
 	{
 		Body* bodyA = allBodies[i];
+		AABB aabbA = bodyA->getAABB();
 		for (size_t j = i + 1; j < allBodies.size(); j++) {
 			Body* bodyB = allBodies[j];
+			AABB aabbB = bodyB->getAABB();
+
+			if (!Collisions::CollideAABBs(aabbA, aabbB))
+				continue;
+
+			if (bodyA->IsStatic && bodyB->IsStatic)
+				continue;
+
 			Vector2f normal;
 			float depth;
 			
