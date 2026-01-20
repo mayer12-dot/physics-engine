@@ -3,6 +3,8 @@
 #include "Math.h"
 #include "Collisions.h"
 #include <iostream>
+#include <sstream>
+#include <String>
 
 using namespace std;
 
@@ -21,6 +23,8 @@ public:
 		this->world = w;
 	}
 
+	void updateGui();
+
 private:
 	bool leftButtonPressed = false;
 	bool rightButtonPressed = false;
@@ -30,6 +34,17 @@ private:
 
 	sf::Clock simClock;
 	sf::Time elapsedTime;
+	sf::Clock sampleClock;
+
+	// counters
+	double totalWorldStepTime = 0.0;
+	int totalBodyCount = 0;
+	int totalSampleCount = 0;
+
+	sf::Font font;
+	sf::Text guiText;
+	sf::FloatRect guiTextRect;
+	sf::RectangleShape textBackground;
 
 	Vector2f moveDir;
 	void initWindow();

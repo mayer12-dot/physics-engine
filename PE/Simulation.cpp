@@ -2,6 +2,16 @@
 
 Simulation::Simulation()
 {
+	if (!this->font.loadFromFile("Fonts/Cookies Gingerbread.otf"))
+	{
+		std::cerr << " ! ERROR::SIMULATION::CONSTRUCTOR COULD NOT LOAD FONT FILE\n";
+	}
+
+	this->guiText.setFont(this->font);
+	this->guiText.setCharacterSize(32);
+	this->guiText.setFillColor(sf::Color::White);
+	this->guiText.setPosition(10.f, 10.f);
+	this->guiText.setString("");
 	initWindow();
 }
 
@@ -24,6 +34,7 @@ void Simulation::Run()
 
 	sf::Clock clock;
 
+	sampleClock.restart();
 	while (window.isOpen())
 	{
 		float frameTime = clock.restart().asSeconds();
@@ -36,11 +47,31 @@ void Simulation::Run()
 			simClock.restart();
 			world->step(fixedDt, 10);
 			this->elapsedTime = simClock.getElapsedTime();
+
+			this->totalWorldStepTime = this->elapsedTime.asMicroseconds();
+			this->totalBodyCount = world->getBodyCount();
+			this->totalSampleCount++;
+
 			accumulator -= fixedDt;
 		}
 
 		Render();
 	}
+}
+
+void Simulation::updateGui()
+{
+	std::stringstream ss;
+
+	ss << "Body Count: " << this->totalBodyCount << '\n' << "Average Step Time: " << this->totalWorldStepTime;// / this->totalSampleCount;
+	//ss << sampleClock.getElapsedTime().asMicroseconds() << " Us\n";
+
+	this->guiText.setString(ss.str());
+	this->guiTextRect = this->guiText.getLocalBounds();
+	this->textBackground.setFillColor(sf::Color(0, 0, 0, 150));
+	this->textBackground.setSize(sf::Vector2f(guiTextRect.width + 10, guiTextRect.height + 10));
+	this->textBackground.setPosition(this->guiText.getPosition().x + guiTextRect.left - 5,
+		this->guiText.getPosition().y + guiTextRect.top - 5);
 }
 
 void Simulation::initWindow()
@@ -126,6 +157,16 @@ void Simulation::Render()
 	window.clear(sf::Color::Black);
 	
 	BodyRenderer::render(window, *this->world);
+
+	sf::Time guiInterval = sf::seconds(0.5f);
+
+	if (sampleClock.getElapsedTime() > guiInterval) {
+		this->updateGui();
+		sampleClock.restart();
+	}
+
+	window.draw(this->textBackground);
+	window.draw(this->guiText);
 
 	window.display();
 }

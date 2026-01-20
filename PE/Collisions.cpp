@@ -64,6 +64,15 @@ bool Collisions::Collide(Body* bodyA, Body* bodyB, Vector2f& normal, float& dept
 	}
 }
 
+bool Collisions::CollideAABBs(const AABB& a, const AABB& b)
+{
+	if (a.Min.x <= b.Max.x && a.Max.x >= b.Min.x &&
+		a.Min.y <= b.Max.y && a.Max.y >= b.Min.y) {
+		return true;
+	}
+	return false;
+}
+
 bool Collisions::CircleVsCircle(const Body& a, const Body& b, Vector2f& normal, float& depth)
 {
 	float distance = math::Distance(a.getPosition(), b.getPosition());

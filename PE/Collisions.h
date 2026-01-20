@@ -9,6 +9,7 @@ public:
 
 	static bool Collide(Body* bodyA, Body* bodyB, Vector2f& normal, float& depth);
 
+	static bool CollideAABBs(const AABB& a, const AABB& b);
 private:
 
 	// Contact point calculation functions
