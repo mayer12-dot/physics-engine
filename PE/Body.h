@@ -59,6 +59,7 @@ public:
 	//array<int, 6> boxTriangles; // for box shape
 
 	Vector2f* GetTransformedVertices();
+	const Vector2f* GetVertices() const;
 
 	static bool CreateCircle(Vector2f position, float density, float radius, float restitution, bool isStatic, Body*& body, std::string* errorMessage);
 

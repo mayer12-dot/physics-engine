@@ -5,7 +5,8 @@ enum class ShapeType
 {
 	Circle = 0,
 	Box = 1,
-	Polygon = 2
+	Polygon = 2,
+	COUNT = 3
 };
 
 class Shape

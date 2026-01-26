@@ -190,7 +190,7 @@ void World::AddBody(Body* body)
 void World::RemoveBody(Body* body)
 {
 	this->allBodies.erase(std::remove(this->allBodies.begin(), this->allBodies.end(), body), this->allBodies.end());
-	cout << "Body removed. Total bodies: " << this->allBodies.size() << endl;
+	//cout << "Body removed. Total bodies: " << this->allBodies.size() << endl;
 }
 
 bool World::getBody(int index, Body* body, ShapeType type)

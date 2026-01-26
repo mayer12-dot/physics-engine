@@ -70,7 +70,9 @@ void BodyRenderer::render(sf::RenderWindow& window, World& world)
 void BodyRenderer::renderDebugContacts(Vector2f& vec, sf::RenderWindow& window)
 {
 	sf::CircleShape contactPointShape(3.f);
-	contactPointShape.setFillColor(sf::Color::Yellow);
+	contactPointShape.setFillColor(sf::Color::Transparent);
+	contactPointShape.setOutlineColor(sf::Color::Yellow);
+	contactPointShape.setOutlineThickness(1.0f);
 	contactPointShape.setOrigin(3.f, 3.f);
 	contactPointShape.setPosition(vec.x, vec.y);
 	window.draw(contactPointShape);

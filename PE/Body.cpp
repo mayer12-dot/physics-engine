@@ -46,6 +46,12 @@ Vector2f* Body::GetTransformedVertices()
 	return transformedVertices;
 }
 
+const Vector2f* Body::GetVertices() const
+{
+	return this->transformedVertices;
+}
+
+
 bool Body::CreateCircle(Vector2f position, float density, float radius, float restitution, bool isStatic, Body*& body, std::string* errorMessage)
 {
 	body = nullptr;
