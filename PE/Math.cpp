@@ -49,5 +49,5 @@ bool math::nearlyEqual(float a, float b)
 
 bool math::nearlyEqual(Vector2f a, Vector2f b)
 {
-	return nearlyEqual(a.x, b.x) && nearlyEqual(a.y, b.y);
+	return DistanceSquared(a, b) < epsilon_squared;
 }

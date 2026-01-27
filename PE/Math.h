@@ -3,6 +3,7 @@
 
 // Small value for floating-point comparisons
 #define epsilon 1e-6f
+#define epsilon_squared 1e-12f
 
 namespace math
 {

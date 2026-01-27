@@ -1,49 +1,15 @@
 #include "Body.h"
-Body::Body(Vector2f position, float density, float mass, float restitution, Shape* shape, bool isStatic) 
-	: Mass(mass), Density(density), Restitution(restitution), IsStatic(isStatic), shape(shape), inertia(CalculateRotationalInertia())
+Body::Body(float density, float mass, float inertia, float restitution, Shape* shape, bool isStatic)
+	: Mass(mass), Inertia(inertia), Density(density), Restitution(restitution), IsStatic(isStatic), shape(shape)
 {
-	if (isStatic)
-	{
-		this->inverseMass = 0.0f;
-		this->inverseInertia = 0.0f;
-	}
-	else {
-		this->inverseMass = 1 / mass;
-		this->inverseInertia = 1 / inertia;
-	}
-	this->position = position;
+	this->position = Vector2f::Zero;
+	this->inverseMass = !isStatic ? 1 / mass : 0.f;
+	this->inverseInertia = !isStatic ? 1 / inertia : 0.f;
 	linearVelocity = Vector2f::Zero;
-	rotation = 0.0f;
+	angle = 0.0f;
 	angularVelocity = 0.0f;
 	this->force = Vector2f::Zero;
 }
-
-float Body::CalculateRotationalInertia() const
-{
-	if (shape->type == ShapeType::Circle) {
-		Circle* circle = static_cast<Circle*>(shape);
-		return 0.5f * Mass * circle->radius * circle->radius;
-	}
-	else if (shape->type == ShapeType::Box)
-	{
-		Box* box = static_cast<Box*>(shape);
-		return (1.0f / 12.0f) * Mass * (box->width * box->width + box->height * box->height);
-	}
-	else
-	{
-		// Za poligone, aproksimacija kao kutija
-		Box* box = static_cast<Box*>(shape);
-		return (1.0f / 12.0f) * Mass * (box->width * box->width + box->height * box->height);
-	}
-}
-
-//void Body::CreateBoxVertices(float width, float height)
-//{
-//	vertices[0] = Vector2f(-width / 2, -height / 2);
-//	vertices[1] = Vector2f(width / 2, -height / 2);
-//	vertices[2] = Vector2f(width / 2, height / 2);
-//	vertices[3] = Vector2f(-width / 2, height / 2);
-//}
 
 //array<int, 6> Body::CreateBoxTriangles()
 //{
@@ -52,18 +18,8 @@ float Body::CalculateRotationalInertia() const
 
 Vector2f* Body::GetTransformedVertices()
 {
-	if (transformVerticesRequired)
-	{
-		const int count = this->shape->getVerticesCount();
-		const Vector2f* vertices = this->shape->getVertices();
-		Transform transform(this->position, rotation);
-		for (int i = 0; i < count; i++)
-		{
-			transformedVertices[i] = Vector2f::VectorTransform(vertices[i], transform);
-		}
-	}
-	this->transformVerticesRequired = false;
-
+	Transform t{this->position, this->angle};
+	this->shape->getTransformedVertices(t, this->transformedVertices);
 	return transformedVertices;
 }
 
@@ -73,85 +29,47 @@ const Vector2f* Body::GetVertices() const
 }
 
 
-bool Body::CreateCircle(Vector2f position, float density, float radius, float restitution, bool isStatic, Body*& body, std::string* errorMessage)
+bool Body::CreateCircle(float density, float radius, float restitution, bool isStatic, Body*& body, std::string* errorMessage)
 {
 	body = nullptr;
 	errorMessage = new string();
 
 	Shape* circle = new Circle(radius);
 
-	float area = circle->GetArea();
-
-	/*if (area < World::MinBodySize)
-	{
-		*errorMessage = "Error: Body size is too small.";
-		return false;
-	}
-
-	if (area > World::MaxBodySize)
-	{
-		*errorMessage = "Error: Body size is too large.";
-		return false;
-	}
-
-	if (density < World::MinDensity)
-	{
-		*errorMessage = "Error: Body density is too low.";
-		return false;
-	}
-
-	if (density > World::MaxDensity)
-	{
-		*errorMessage = "Error: Body density is too high.";
-		return false;
-	}*/
+	float mass = 0.f;
+	float inertia = 0.f;
 
 	restitution = math::Clamp(restitution, 0.0f, 1.0f);
 
-	float mass = density * area;
+	if (!isStatic) {
+		float area = circle->GetArea();
+		mass = density * area;
+		inertia = 0.5f * mass * radius * radius;
+	}
 
-	body = new Body(position, density, mass, restitution, circle, isStatic);
+	body = new Body(density, mass, inertia, restitution, circle, isStatic);
 	return true;
 }
 
-bool Body::CreateBox(Vector2f position, float density, float width, float height, float restitution, bool isStatic, Body*& body, std::string* errorMessage)
+bool Body::CreateBox(float density, float width, float height, float restitution, bool isStatic, Body*& body, std::string* errorMessage)
 {
 	body = nullptr;
 	errorMessage = new string();
 
 	Shape* box = new Box(width, height);
 
-	float area = box->GetArea();
-
-	/*if (area < World::MinBodySize)
-	{
-		*errorMessage = "Error: Body size is too small.";
-		return false;
-	}
-
-	if (area > World::MaxBodySize)
-	{
-		*errorMessage = "Error: Body size is too large.";
-		return false;
-	}
-
-	if (density < World::MinDensity)
-	{
-		*errorMessage = "Error: Body density is too low.";
-		return false;
-	}
-
-	if (density > World::MaxDensity)
-	{
-		*errorMessage = "Error: Body density is too high.";
-		return false;
-	}*/
+	float mass = 0.f;
+	float inertia = 0.f;
 
 	restitution = math::Clamp(restitution, 0.0f, 1.0f);
 
-	float mass = density * area;
+	if (!isStatic) {
+		float area = box->GetArea();
+		mass = density * area;
+		inertia = (1.0f / 12.0f) * mass * (width * width + height * height);
+	}
 
-	body = new Body(position, density, mass, restitution, box, isStatic);
+	body = new Body(density, mass, inertia, restitution, box, isStatic);
 	return true;
 }
 
@@ -162,15 +80,6 @@ bool Body::CreatePolygon(Vector2f position, float density, Vector2f* vertices, i
 
 void Body::Move(Vector2f v)
 {
-	if (v.x > 0)
-		movableRight = 1;
-	else if (v.x < 0)
-		movableLeft = 1;
-	if (v.y > 0)
-		movableDown = 1;
-	else if (v.y < 0)
-		movableUp = 1;
-
 	moved = true;
 	position += v;
 	this->transformVerticesRequired = true;
@@ -199,7 +108,7 @@ void Body::Integrate(float dt, Vector2f gravity)
 
 	this->linearVelocity += gravity * dt;
 	this->position += this->linearVelocity * dt;
-	this->rotation += this->angularVelocity * dt;
+	this->angle += this->angularVelocity * dt;
 
 	this->force = Vector2f::Zero;
 
@@ -208,13 +117,24 @@ void Body::Integrate(float dt, Vector2f gravity)
 
 void Body::Rotate(float angle)
 {
-	rotation += angle;
+	this->angle += angle;
+	this->transformVerticesRequired = true;
+}
+
+void Body::RotateTo(float angle)
+{
+	this->angle = angle;
 	this->transformVerticesRequired = true;
 }
 
 void Body::addForce(Vector2f f)
 {
 	this->force = f;
+}
+
+void Body::setPosiotion(Vector2f position)
+{
+	this->position = position;
 }
 
 Vector2f Body::getPosition() const
@@ -267,9 +187,5 @@ sf::Color Body::getColor() const
 
 void Body::resetMovementFlags()
 {
-	movableRight = false;
-	movableLeft = false;
-	movableUp = false;
-	movableDown = false;
 	moved = false;
 }

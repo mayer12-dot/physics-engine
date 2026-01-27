@@ -36,9 +36,10 @@ int main() {
 	simulation.setWorld(world);
 	//Ground body
 	Body* ground;
-	if (Body::CreateBox(Vector2f(600.f, 670.f), 0.f, 1000.f, 40.f, 1.f, true, ground, nullptr))
+	if (Body::CreateBox(0.f, 1000.f, 40.f, 1.f, true, ground, nullptr))
 	{
 		ground->setColor(sf::Color(150, 75, 0));
+		ground->setPosiotion(Vector2f(600, 700));
 		world->AddBody(ground);
 	}
 	else
@@ -47,8 +48,9 @@ int main() {
 		return -1;
 	}
 	Body* ramp1;
-	if (Body::CreateBox(Vector2f(300, 300), 0, 300, 30, 1, true, ramp1, nullptr)) {
+	if (Body::CreateBox(0, 300, 30, 1, true, ramp1, nullptr)) {
 		ramp1->setColor(sf::Color(222, 30, 55));
+		ramp1->setPosiotion(Vector2f(300, 300));
 		ramp1->Rotate(math::PI / 10);
 		world->AddBody(ramp1);
 	}
@@ -59,8 +61,9 @@ int main() {
 	}
 	
 	Body* ramp2;
-	if (Body::CreateBox(Vector2f(600, 500), 0, 500, 30, 1, true, ramp2, nullptr)) {
+	if (Body::CreateBox(0, 500, 30, 1, true, ramp2, nullptr)) {
 		ramp2->setColor(sf::Color(222, 30, 55));
+		ramp2->setPosiotion(Vector2f(700, 500));
 		ramp2->Rotate(-math::PI / 10);
 		world->AddBody(ramp2);
 	}

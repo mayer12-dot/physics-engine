@@ -31,8 +31,8 @@ bool Vector2f::operator==(const Vector2f& other) const
 Vector2f Vector2f::VectorTransform(const Vector2f& vector, Transform transform)
 {
 	return Vector2f(
-		transform.Cos * vector.x - transform.Sin * vector.y + transform.PositionX, 
-		transform.Sin * vector.x + transform.Cos * vector.y + transform.PositionY);
+		transform.Cos * vector.x - transform.Sin * vector.y + transform.Position->x, 
+		transform.Sin * vector.x + transform.Cos * vector.y + transform.Position->y);
 }
 
 int Vector2f::getHash() const

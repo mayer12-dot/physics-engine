@@ -27,3 +27,10 @@ const Vector2f* Box::getVertices() const
 {
 	return this->vertices;
 }
+
+void Box::getTransformedVertices(Transform t, Vector2f* outVertices) const {
+	for (int i = 0; i < 4; i++)
+	{
+		outVertices[i] = Vector2f::VectorTransform(vertices[i], t);
+	}
+}

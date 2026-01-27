@@ -113,7 +113,8 @@ void Simulation::HandleInput()
 				static_cast<float>(sf::Mouse::getPosition(window).y));
 			if (mousePos.x > 0 && mousePos.x < window.getSize().x &&
 				mousePos.y > 0 && mousePos.y < window.getSize().y) {
-				Body::CreateBox(mousePos, 0.001, 50, 50, 0.7, false, body, errorMessage);
+				Body::CreateBox(0.001, 50, 50, 0.7, false, body, errorMessage);
+				body->setPosiotion(mousePos);
 				/*Vector2f* vertices = new Vector2f[5]{
 					Vector2f(-30.f, -30.f),
 					Vector2f(30.f, -30.f),
@@ -140,7 +141,8 @@ void Simulation::HandleInput()
 			string* errorMessage = nullptr;
 			Vector2f mousePos = Vector2f(static_cast<float>(sf::Mouse::getPosition(window).x),
 				static_cast<float>(sf::Mouse::getPosition(window).y));
-			Body::CreateCircle(mousePos, 0.001, 25, 0.5, false, body, errorMessage);
+			Body::CreateCircle(0.001, 25, 0.5, false, body, errorMessage);
+			body->setPosiotion(mousePos);
 			world->AddBody(body);
 			rightButtonPressed = true;
 		}

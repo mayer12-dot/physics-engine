@@ -5,8 +5,8 @@ struct Vector2f;
 
 struct Transform
 {
-	const float PositionX;
-	const float PositionY;
+	const Vector2f* Position;
+	const float angle;
 	const float Sin;
 	const float Cos;
 

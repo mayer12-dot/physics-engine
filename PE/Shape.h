@@ -22,5 +22,7 @@ public:
 
 	virtual int getVerticesCount() const = 0;
 	virtual const Vector2f* getVertices() const = 0;
+
+	virtual void getTransformedVertices(Transform t, Vector2f* outVertices) const = 0;
 };
 

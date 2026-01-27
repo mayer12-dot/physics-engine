@@ -19,6 +19,8 @@ public:
 	// Inherited via Shape
 	float GetArea() const override;
 
+	void getTransformedVertices(Transform t, Vector2f* outVertices) const override;
+
 	int getVerticesCount() const;
 	const Vector2f* getVertices() const;
 };

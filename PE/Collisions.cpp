@@ -10,26 +10,26 @@ void Collisions::FindContactPoints(Body& bodyA, Body& bodyB, Vector2f& cp1, Vect
 	if (bodyA.shape->type == ShapeType::Circle && bodyB.shape->type == ShapeType::Circle) {
 		Circle& circleA = static_cast<Circle&>(*bodyA.shape);
 		Circle& circleB = static_cast<Circle&>(*bodyB.shape);
-		FindContactPoint(bodyA.getPosition(), circleA.radius, bodyB.getPosition(), circleB.radius, cp1);
+		FindCirclesContactPoint(bodyA.getPosition(), circleA.radius, bodyB.getPosition(), circleB.radius, cp1);
 		cp2 = cp1;
 		contactCount = 1;
 	}
 	else if (bodyA.shape->type == ShapeType::Box && bodyB.shape->type == ShapeType::Box) {
 		Box& boxA = static_cast<Box&>(*bodyA.shape);
 		Box& boxB = static_cast<Box&>(*bodyB.shape);
-		FindContactPoint(bodyA.GetTransformedVertices(), boxA.getVerticesCount(), bodyB.GetTransformedVertices(), boxB.getVerticesCount(), cp1, cp2, contactCount);
+		FindPolygonsContactPoint(bodyA.GetTransformedVertices(), boxA.getVerticesCount(), bodyB.GetTransformedVertices(), boxB.getVerticesCount(), cp1, cp2, contactCount);
 	}
 	else if (bodyA.shape->type == ShapeType::Circle && bodyB.shape->type == ShapeType::Box) {
 		Box& boxB = static_cast<Box&>(*bodyB.shape);
 		Circle& circleA = static_cast<Circle&>(*bodyA.shape);
-		FindContactPoint(bodyB.GetTransformedVertices(), boxB.getVerticesCount(), bodyA.getPosition(), static_cast<Circle&>(*bodyA.shape).radius, cp1);
+		FindCirclePolygonContactPoint(bodyB.GetTransformedVertices(), boxB.getVerticesCount(), bodyA.getPosition(), static_cast<Circle&>(*bodyA.shape).radius, cp1);
 		// ne radi sa strane kruga ka poligonu
 		cp2 = cp1;
 		contactCount = 1;
 	}
 	else if (bodyA.shape->type == ShapeType::Box && bodyB.shape->type == ShapeType::Circle) {
 		Box& boxA = static_cast<Box&>(*bodyA.shape);
-		FindContactPoint(bodyA.GetTransformedVertices(), boxA.getVerticesCount(), bodyB.getPosition(), static_cast<Circle&>(*bodyB.shape).radius, cp1);
+		FindCirclePolygonContactPoint(bodyA.GetTransformedVertices(), boxA.getVerticesCount(), bodyB.getPosition(), static_cast<Circle&>(*bodyB.shape).radius, cp1);
 		//ne radi sa strane kruga ka poligonu
 		cp2 = cp1;
 		contactCount = 1;
@@ -41,14 +41,14 @@ Collisions::CollisionFn Collisions::collisionMatrix[2][2] =
 	{ Collisions::PolygonVsCircle, Collisions::PolygonVsPolygon }
 };
 
-void Collisions::FindContactPoint(Vector2f centerA, const float radiusA, const Vector2f centerB, const float radiusB, Vector2f& cp)
+void Collisions::FindCirclesContactPoint(Vector2f centerA, const float radiusA, const Vector2f centerB, const float radiusB, Vector2f& cp)
 {
 	Vector2f dir = centerB - centerA;
 	dir = math::Normalize(dir);
 	cp = centerA + dir * radiusA;
 }
 
-void Collisions::FindContactPoint(Vector2f* polygon, int vertexCount, const Vector2f circleCenter, float circleRadius, Vector2f& cp)
+void Collisions::FindCirclePolygonContactPoint(Vector2f* polygon, int vertexCount, const Vector2f circleCenter, float circleRadius, Vector2f& cp)
 {
 	//cout << "HERE\n";
 	float minDistSq = std::numeric_limits<float>::max();
@@ -72,8 +72,8 @@ void Collisions::FindContactPoint(Vector2f* polygon, int vertexCount, const Vect
 	//cout << cp.x << cp.y << "\n";
 }
 
-void Collisions::FindContactPoint(Vector2f* polygonA, 
-	int vertexCountA, const Vector2f* polygonB, int vertexCountB, 
+void Collisions::FindPolygonsContactPoint(Vector2f* polygonA,
+	int vertexCountA, const Vector2f* polygonB, int vertexCountB,
 	Vector2f& cp1, Vector2f& cp2, int& contactCount)
 {
 	cp1 = Vector2f::Zero;
@@ -121,7 +121,7 @@ void Collisions::FindContactPoint(Vector2f* polygonA,
 		for (size_t j = 0; j < vertexCountA; j++)
 		{
 			Vector2f va = polygonA[j];
-			Vector2f vb = polygonA[(j + 1) % vertexCountB];
+			Vector2f vb = polygonA[(j + 1) % vertexCountA];
 
 			float distSq = 0.f;
 			Vector2f closestPoint = Vector2f::Zero;
@@ -389,6 +389,11 @@ void Collisions::PointSegmentDistance(const Vector2f p, const Vector2f a, const 
 
 	float proj = math::Dot(ap, ab);
 	float abLengthSquared = math::LengthSquared(ab);
+	if (abLengthSquared < 1e-8f) {
+		outClosestPoint = a;
+		outDistanceSquared = math::DistanceSquared(p, a);
+		return;
+	}
 	float d = proj / abLengthSquared;
 
 	if (d <= 0.0f) {

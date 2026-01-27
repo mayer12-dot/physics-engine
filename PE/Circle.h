@@ -12,7 +12,9 @@ public:
 	// Inherited via Shape
 	float GetArea() const override;
 
-	int getVerticesCount() const { return 0; };
-	const Vector2f* getVertices() const { return nullptr; };
+	int getVerticesCount() const { return 0; }
+	const Vector2f* getVertices() const { return nullptr; }
+
+	void getTransformedVertices(Transform t, Vector2f* outVertices) const override {}
 };
 

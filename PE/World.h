@@ -33,7 +33,7 @@ public:
 	std::vector<Body*> getBodies();
 
 	//update metode
-	void step(float dt, int iterations);
+	void step(float dt, int totalIterations);
 
 	void moveBody(Vector2f dir);
 
@@ -43,10 +43,14 @@ private:
 	
 	void integrateBodies(float dt);
 	void detectCollisions();
-	void resolveCollisions(CollisionManifold* collision);
+	void separateBodies(CollisionManifold* collision);
 	void realisticCollisionResponse(CollisionManifold* collision);
 
 	void sortAllBodies();
+	void deleteContacts();
+
+	void BraodPhase();
+	void NarrowPhase();
 
 	Vector2f gravity;
 	vector<Body*> allBodies;
