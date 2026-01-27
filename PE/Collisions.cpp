@@ -1,7 +1,7 @@
 #include "Collisions.h"
 #include "Math.h"
 
-void Collisions::FindContactPoints(const Body& bodyA, const Body& bodyB, Vector2f& cp1, Vector2f& cp2, int& contactCount)
+void Collisions::FindContactPoints(Body& bodyA, Body& bodyB, Vector2f& cp1, Vector2f& cp2, int& contactCount)
 {
 	cp1 = Vector2f::Zero;
 	cp2 = Vector2f::Zero;
@@ -17,36 +17,19 @@ void Collisions::FindContactPoints(const Body& bodyA, const Body& bodyB, Vector2
 	else if (bodyA.shape->type == ShapeType::Box && bodyB.shape->type == ShapeType::Box) {
 		Box& boxA = static_cast<Box&>(*bodyA.shape);
 		Box& boxB = static_cast<Box&>(*bodyB.shape);
-		FindContactPoint(bodyA.GetVertices(), boxA.getVerticesCount(), bodyB.GetVertices(), boxB.getVerticesCount(), cp1, cp2, contactCount);
+		FindContactPoint(bodyA.GetTransformedVertices(), boxA.getVerticesCount(), bodyB.GetTransformedVertices(), boxB.getVerticesCount(), cp1, cp2, contactCount);
 	}
 	else if (bodyA.shape->type == ShapeType::Circle && bodyB.shape->type == ShapeType::Box) {
 		Box& boxB = static_cast<Box&>(*bodyB.shape);
-		const Vector2f* boxBVertices = boxB.getVertices();
-		std::vector<Vector2f> vertices(boxB.getVerticesCount());
-
-		for (int i = 0; i < boxB.getVerticesCount(); i++) {
-			vertices[i] = boxBVertices[i] + bodyB.getPosition();
-		}
-
-		Vector2f* vertsArray = vertices.data();
-
-		FindContactPoint(vertsArray, boxB.getVerticesCount(), bodyA.getPosition(), static_cast<Circle&>(*bodyA.shape).radius, cp1);
+		Circle& circleA = static_cast<Circle&>(*bodyA.shape);
+		FindContactPoint(bodyB.GetTransformedVertices(), boxB.getVerticesCount(), bodyA.getPosition(), static_cast<Circle&>(*bodyA.shape).radius, cp1);
 		// ne radi sa strane kruga ka poligonu
 		cp2 = cp1;
 		contactCount = 1;
 	}
 	else if (bodyA.shape->type == ShapeType::Box && bodyB.shape->type == ShapeType::Circle) {
 		Box& boxA = static_cast<Box&>(*bodyA.shape);
-		const Vector2f* boxAVertices = boxA.getVertices();
-		std::vector<Vector2f> vertices(boxA.getVerticesCount());
-
-		for (int i = 0; i < boxA.getVerticesCount(); i++) {
-			vertices[i] = boxAVertices[i] + bodyA.getPosition();
-		}
-
-		Vector2f* vertsArray = vertices.data();
-
-		FindContactPoint(bodyA.transformedVertices, boxA.getVerticesCount(), bodyB.getPosition(), static_cast<Circle&>(*bodyB.shape).radius, cp1);
+		FindContactPoint(bodyA.GetTransformedVertices(), boxA.getVerticesCount(), bodyB.getPosition(), static_cast<Circle&>(*bodyB.shape).radius, cp1);
 		//ne radi sa strane kruga ka poligonu
 		cp2 = cp1;
 		contactCount = 1;
@@ -58,14 +41,14 @@ Collisions::CollisionFn Collisions::collisionMatrix[2][2] =
 	{ Collisions::PolygonVsCircle, Collisions::PolygonVsPolygon }
 };
 
-void Collisions::FindContactPoint(const Vector2f centerA, const float radiusA, const Vector2f centerB, const float radiusB, Vector2f& cp)
+void Collisions::FindContactPoint(Vector2f centerA, const float radiusA, const Vector2f centerB, const float radiusB, Vector2f& cp)
 {
 	Vector2f dir = centerB - centerA;
 	dir = math::Normalize(dir);
 	cp = centerA + dir * radiusA;
 }
 
-void Collisions::FindContactPoint(const Vector2f* polygon, int vertexCount, const Vector2f circleCenter, float circleRadius, Vector2f& cp)
+void Collisions::FindContactPoint(Vector2f* polygon, int vertexCount, const Vector2f circleCenter, float circleRadius, Vector2f& cp)
 {
 	//cout << "HERE\n";
 	float minDistSq = std::numeric_limits<float>::max();
@@ -89,7 +72,7 @@ void Collisions::FindContactPoint(const Vector2f* polygon, int vertexCount, cons
 	//cout << cp.x << cp.y << "\n";
 }
 
-void Collisions::FindContactPoint(const Vector2f* polygonA, 
+void Collisions::FindContactPoint(Vector2f* polygonA, 
 	int vertexCountA, const Vector2f* polygonB, int vertexCountB, 
 	Vector2f& cp1, Vector2f& cp2, int& contactCount)
 {

@@ -26,7 +26,7 @@ public:
 
 	void RemoveBody(Body* body);
 
-	bool getBody(int index, Body* body, ShapeType type);
+	bool getBody(int index, Body*& body, ShapeType type);
 
 	int getBodyCount();
 

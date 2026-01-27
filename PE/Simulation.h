@@ -47,6 +47,9 @@ private:
 	sf::RectangleShape textBackground;
 
 	Vector2f moveDir;
+	Vector2f mousePos;
+	Vector2f closestPoint;
+
 	void initWindow();
 	void HandleInput();
 

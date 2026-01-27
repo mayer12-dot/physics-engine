@@ -46,7 +46,40 @@ int main() {
 		cout << "Failed to create ground body." << endl;
 		return -1;
 	}
-
+	Body* ramp1;
+	if (Body::CreateBox(Vector2f(300, 300), 0, 300, 30, 1, true, ramp1, nullptr)) {
+		ramp1->setColor(sf::Color(222, 30, 55));
+		ramp1->Rotate(math::PI / 10);
+		world->AddBody(ramp1);
+	}
+	else
+	{
+		cout << "Failed to create ramp 1." << endl;
+		return -1;
+	}
+	
+	Body* ramp2;
+	if (Body::CreateBox(Vector2f(600, 500), 0, 500, 30, 1, true, ramp2, nullptr)) {
+		ramp2->setColor(sf::Color(222, 30, 55));
+		ramp2->Rotate(-math::PI / 10);
+		world->AddBody(ramp2);
+	}
+	else
+	{
+		cout << "Failed to create ramp 2." << endl;
+		return -1;
+	}
+	//Body* ramp3;
+	//if (Body::CreateBox(Vector2f(600, 500), 0, 500, 30, 1, true, ramp3, nullptr)) {
+	//	ramp3->setColor(sf::Color(222, 30, 55));
+	//	//ramp3->Rotate(-math::PI / 10);
+	//	world->AddBody(ramp3);
+	//}
+	//else
+	//{
+	//	cout << "Failed to create ramp 2." << endl;
+	//	return -1;
+	//}
 	simulation.Run();
 
 	return 0;

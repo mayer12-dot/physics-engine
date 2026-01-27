@@ -8,7 +8,7 @@ float math::Length(Vector2f v)
 
 float math::LengthSquared(Vector2f v)
 {
-	return v.x * v.x + v.y + v.y;
+	return v.x * v.x + v.y * v.y;
 }
 
 float math::Distance(Vector2f a, Vector2f b)

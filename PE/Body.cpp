@@ -1,19 +1,40 @@
 #include "Body.h"
 Body::Body(Vector2f position, float density, float mass, float restitution, Shape* shape, bool isStatic) 
-	: Mass(mass), Density(density), Restitution(restitution), IsStatic(isStatic)
+	: Mass(mass), Density(density), Restitution(restitution), IsStatic(isStatic), shape(shape), inertia(CalculateRotationalInertia())
 {
-	if (isStatic || mass <= 0.0f)
+	if (isStatic)
 	{
 		this->inverseMass = 0.0f;
+		this->inverseInertia = 0.0f;
 	}
-	else
+	else {
 		this->inverseMass = 1 / mass;
-	this->shape = shape;
+		this->inverseInertia = 1 / inertia;
+	}
 	this->position = position;
 	linearVelocity = Vector2f::Zero;
 	rotation = 0.0f;
 	angularVelocity = 0.0f;
 	this->force = Vector2f::Zero;
+}
+
+float Body::CalculateRotationalInertia() const
+{
+	if (shape->type == ShapeType::Circle) {
+		Circle* circle = static_cast<Circle*>(shape);
+		return 0.5f * Mass * circle->radius * circle->radius;
+	}
+	else if (shape->type == ShapeType::Box)
+	{
+		Box* box = static_cast<Box*>(shape);
+		return (1.0f / 12.0f) * Mass * (box->width * box->width + box->height * box->height);
+	}
+	else
+	{
+		// Za poligone, aproksimacija kao kutija
+		Box* box = static_cast<Box*>(shape);
+		return (1.0f / 12.0f) * Mass * (box->width * box->width + box->height * box->height);
+	}
 }
 
 //void Body::CreateBoxVertices(float width, float height)

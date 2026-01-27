@@ -29,7 +29,7 @@ private:
 
 	//array<int, 6> CreateBoxTriangles();
 
-	
+	float CalculateRotationalInertia() const;
 
 	sf::Color color;
 
@@ -41,11 +41,13 @@ public:
 	bool movableUp;
 	bool movableDown;
 	Vector2f position;
-	bool transformVerticesRequired;
+	bool transformVerticesRequired = false;
 	Vector2f linearVelocity;
 	Shape* shape;
 	const float Mass;
 	float inverseMass;
+	float inertia;
+	float inverseInertia;
 	const float Density;
 	const float Restitution;
 	//const float Area;

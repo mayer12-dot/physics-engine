@@ -14,5 +14,7 @@ public:
 	static void render(sf::RenderWindow& window, World& world);
 
 	static void renderDebugContacts(Vector2f& vec, sf::RenderWindow& window);
+
+	static void renderMousePosition(Vector2f& mousePos, sf::RenderWindow& window);
 };
 

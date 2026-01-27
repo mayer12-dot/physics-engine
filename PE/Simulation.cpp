@@ -114,6 +114,17 @@ void Simulation::HandleInput()
 			if (mousePos.x > 0 && mousePos.x < window.getSize().x &&
 				mousePos.y > 0 && mousePos.y < window.getSize().y) {
 				Body::CreateBox(mousePos, 0.001, 50, 50, 0.7, false, body, errorMessage);
+				/*Vector2f* vertices = new Vector2f[5]{
+					Vector2f(-30.f, -30.f),
+					Vector2f(30.f, -30.f),
+					Vector2f(50.f, 0.f),
+					Vector2f(0.f, 50.f),
+					Vector2f(-50.f, 0.f)
+				};
+				for (int i = 0; i < 5; i++) {
+					vertices[i] += mousePos;
+				}
+				Body::CreatePolygon(mousePos, 0.001, vertices, 5, 0.7, false, body, errorMessage);*/
 				world->AddBody(body);
 				leftButtonPressed = true;
 			}
@@ -138,6 +149,20 @@ void Simulation::HandleInput()
 	{
 		rightButtonPressed = false;
 	}
+	/*sf::Vector2i pixelPos = sf::Mouse::getPosition(window);
+	mousePos = Vector2f(window.mapPixelToCoords(pixelPos).x, window.mapPixelToCoords(pixelPos).y);
+
+	Body* bodyA = nullptr;
+	if (!this->world->getBody(0, bodyA, ShapeType::Box)) {
+		cout << "GRESKA";
+	}
+	else {
+		Vector2f* verts = bodyA->GetTransformedVertices();
+		float nbt;
+		Collisions::PointSegmentDistance(mousePos, verts[0], verts[1], nbt, closestPoint);
+	}*/
+	//mousePos.x -= this->window.getPosition().x;
+	//mousePos.y -= this->window.getPosition().y;
 }
 
 void Simulation::ProcessEvents()
@@ -157,6 +182,10 @@ void Simulation::Render()
 	window.clear(sf::Color::Black);
 	
 	BodyRenderer::render(window, *this->world);
+
+	//BodyRenderer::renderMousePosition(mousePos, this->window);
+
+	//BodyRenderer::renderMousePosition(closestPoint, this->window);
 
 	sf::Time guiInterval = sf::seconds(0.5f);
 

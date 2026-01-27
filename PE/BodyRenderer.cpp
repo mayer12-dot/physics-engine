@@ -77,3 +77,14 @@ void BodyRenderer::renderDebugContacts(Vector2f& vec, sf::RenderWindow& window)
 	contactPointShape.setPosition(vec.x, vec.y);
 	window.draw(contactPointShape);
 }
+
+void BodyRenderer::renderMousePosition(Vector2f& mousePos, sf::RenderWindow& window)
+{
+	sf::CircleShape mouse(3.f);
+	mouse.setFillColor(sf::Color::Yellow);
+	mouse.setOutlineColor(sf::Color::Yellow);
+	mouse.setOutlineThickness(1.0f);
+	mouse.setOrigin(3.f, 3.f);
+	mouse.setPosition(mousePos.x, mousePos.y);
+	window.draw(mouse);
+}

@@ -91,6 +91,25 @@ void World::detectCollisions()
 				int contactCount;
 				Collisions::FindContactPoints(*bodyA, *bodyB, cp1, cp2, contactCount);
 				
+				//ovo treba da se resi na bolji nacin
+				//if (bodyA->shape->type == ShapeType::Circle) {
+				//	Circle& A = static_cast<Circle&>(*bodyA->shape);
+				//	// kontaktna tacka na krugu
+				//	Vector2f contactOnCircle = bodyA->position - normal * A.radius;
+
+				//	// projekcija te tacke na poligon
+				//	cp1 = contactOnCircle - normal * depth;
+				//}
+
+				//if (bodyB->shape->type == ShapeType::Circle) {
+				//	Circle& B = static_cast<Circle&>(*bodyB->shape);
+				//	// kontaktna tacka na krugu
+				//	Vector2f contactOnCircle = bodyB->position - normal * B.radius;
+
+				//	// projekcija te tacke na poligon
+				//	cp1 = contactOnCircle - normal * depth;
+				//}
+
 				CollisionManifold* collision = new CollisionManifold(bodyA, bodyB, normal, depth, cp1, cp2, contactCount);
 
 				this->resolveCollisions(collision);
@@ -193,7 +212,7 @@ void World::RemoveBody(Body* body)
 	//cout << "Body removed. Total bodies: " << this->allBodies.size() << endl;
 }
 
-bool World::getBody(int index, Body* body, ShapeType type)
+bool World::getBody(int index, Body*& body, ShapeType type)
 {
 	body = nullptr;
 	if (index >= 0 && index < allBodies.size())

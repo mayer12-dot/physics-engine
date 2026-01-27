@@ -6,7 +6,7 @@ class Collisions
 {
 using CollisionFn = bool(*)(const Body&, const Body&, Vector2f& normal, float& depth);
 public:
-	static void FindContactPoints(const Body& bodyA, const Body& bodyB, Vector2f& cp1, Vector2f& cp2, int& contactCount);
+	static void FindContactPoints(Body& bodyA, Body& bodyB, Vector2f& cp1, Vector2f& cp2, int& contactCount);
 
 	static bool Collide(Body* bodyA, Body* bodyB, Vector2f& normal, float& depth);
 
@@ -19,11 +19,11 @@ private:
 
 	// Contact point calculation functions
 	// Circle-Circle
-	static void FindContactPoint(const Vector2f centerA, const float radiusA, const Vector2f centerB, const float radiusB, Vector2f& cp);
+	static void FindContactPoint(Vector2f centerA, const float radiusA, const Vector2f centerB, const float radiusB, Vector2f& cp);
 	// Polygon-Circle
-	static void FindContactPoint(const Vector2f* polygon, int vertexCount, const Vector2f circleCenter, float circleRadius, Vector2f& cp);
+	static void FindContactPoint(Vector2f* polygon, int vertexCount, const Vector2f circleCenter, float circleRadius, Vector2f& cp);
 	// Polygon-Polygon
-	static void FindContactPoint(const Vector2f* polygonA, int vertexCountA, const Vector2f* polygonB, int vertexCountB, Vector2f& cp1, Vector2f& cp2, int& contactCount);
+	static void FindContactPoint(Vector2f* polygonA, int vertexCountA, const Vector2f* polygonB, int vertexCountB, Vector2f& cp1, Vector2f& cp2, int& contactCount);
 	// Collision detection functions
 	static bool CircleVsCircle(const Body& a, const Body& b, Vector2f& normal, float& depth);
 	/*static bool BoxVsBox(const Body& a, const Body& b) {}
@@ -43,6 +43,7 @@ private:
 	
 	// Utility functions
 	static int FindClosestVertexIndex(const Vector2f point, const Vector2f* vertices, int count);
+public :
 	static void PointSegmentDistance(const Vector2f p, const Vector2f a, const Vector2f b, float& outDistanceSquared, Vector2f& outClosestPoint);
 
 	static Vector2f GetCenter(Vector2f* vertices, int count) {}; //Koristi shoelace formulu
