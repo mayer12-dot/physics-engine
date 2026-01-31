@@ -9,6 +9,7 @@
 #include "Circle.h"
 #include "AABB.h"
 
+
 using namespace std;
 
 class Body
@@ -17,7 +18,7 @@ class Body
 private:
 	float angle;
 	float angularVelocity;
-	
+
 	Vector2f force;
 
 	void resetMovementFlags();
@@ -73,6 +74,12 @@ public:
 	void addForce(Vector2f f);
 
 	void setPosiotion(Vector2f position);
+
+	float getAngle();
+
+	float getAngularVelosity();
+
+	void setAngularVelocity(float value);
 
 	Vector2f getPosition() const;
 

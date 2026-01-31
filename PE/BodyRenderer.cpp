@@ -10,6 +10,26 @@ void BodyRenderer::drawCircle(sf::RenderWindow& window, Body& body)
 		circleShape.setOrigin(circle.radius, circle.radius);
 		circleShape.setPosition(body.getPosition().x, body.getPosition().y);
 		window.draw(circleShape);
+
+		float angle = body.getAngle();
+		sf::Vector2f center(
+			body.getPosition().x,
+			body.getPosition().y
+		);
+
+		sf::Vector2f end(
+			center.x + std::cos(angle) * circle.radius,
+			center.y + std::sin(angle) * circle.radius
+		);
+		sf::VertexArray line(sf::Lines, 2);
+
+		line[0].position = center;
+		line[0].color = body.getColor();   // ili sf::Color::Red
+
+		line[1].position = end;
+		line[1].color = body.getColor();
+
+		window.draw(line);
 }
 
 void BodyRenderer::drawBox(sf::RenderWindow& window, Body& body)

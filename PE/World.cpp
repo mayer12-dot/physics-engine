@@ -94,7 +94,7 @@ void World::separateBodies(CollisionManifold* collision)
 	bodyB->setColor(sf::Color::Red);
 }
 
-void World::realisticCollisionResponse(CollisionManifold* collision)
+void World::basicCollisionResponse(CollisionManifold* collision)
 {
 	Body* bodyA = collision->A;
 	Body* bodyB = collision->B;
@@ -115,6 +115,92 @@ void World::realisticCollisionResponse(CollisionManifold* collision)
 
 	bodyA->linearVelocity -= impulse * bodyA->inverseMass;
 	bodyB->linearVelocity += impulse * bodyB->inverseMass;
+}
+
+void World::angularCollisionResponse(CollisionManifold* collision)
+{
+	Body* bodyA = collision->A;
+	Body* bodyB = collision->B;
+	Vector2f normal = collision->normal;
+	Vector2f contact1 = collision->contactPoint1;
+	Vector2f contact2 = collision->contactPoint2;
+	int contactCount = collision->contactPointCount;
+
+	float e = std::min(bodyA->Restitution, bodyB->Restitution);
+	
+	Vector2f contactList[] = { contact1, contact2 };
+	std::vector<Vector2f> impulses(contactCount, Vector2f{ 0,0 });
+	std::vector<Vector2f> positionImpulses(contactCount, Vector2f{ 0,0 });
+	//impulses.reserve(contactCount);
+
+	for (size_t i = 0; i < contactCount; i++)
+	{
+		Vector2f ra = contactList[i] - bodyA->position;
+		Vector2f rb = contactList[i] - bodyB->position;
+
+		Vector2f raPerp{-ra.y, ra.x};
+		Vector2f rbPerp{-rb.y, rb.x};
+
+		Vector2f angularLinearVelosityA = raPerp * bodyA->getAngularVelosity();
+		Vector2f angularLinearVelosityB = rbPerp * bodyB->getAngularVelosity();
+
+		Vector2f relativeVelocity = 
+			(bodyB->linearVelocity + angularLinearVelosityB) -
+			(bodyA->linearVelocity + angularLinearVelosityA);
+
+		float contactVelocityMag = math::Dot(relativeVelocity, normal);
+
+		bool isRestingContact =
+			std::abs(contactVelocityMag) < RESTING_THRESHOLD &&
+			collision->penetrationDepth > 0.0f;
+
+		if (isRestingContact) {
+			e = 0.0f;
+		}
+
+		float restitution = e;
+		if (std::abs(contactVelocityMag) < 1.0f)
+			restitution = 0.0f;
+
+		float raPerpDotN = math::Dot(raPerp, normal);
+		float rbPerpDotN = math::Dot(rbPerp, normal);
+
+		float denom = bodyA->inverseMass + bodyB->inverseMass + 
+			(raPerpDotN * raPerpDotN) * bodyA->inverseInertia + 
+			(rbPerpDotN * rbPerpDotN) * bodyB->inverseInertia;
+
+		float j = -contactVelocityMag;
+		j *= (1.f + restitution);
+		j /= denom;
+		j /= contactCount;
+
+		float bias = 0.0f;
+		if (collision->penetrationDepth > PENETRATION_SLOP) {
+			bias = BAUMGARTE * (collision->penetrationDepth - PENETRATION_SLOP);
+		}
+		float jp = -bias / denom;
+		jp /= contactCount;
+
+		Vector2f impulse = normal * j;
+		impulses[i] = impulse;
+		Vector2f impulsePosition = normal * jp;
+		positionImpulses[i] = impulsePosition;
+	}
+	for (size_t i = 0; i < contactCount; i++)
+	{
+		Vector2f ra = contactList[i] - bodyA->position;
+		Vector2f rb = contactList[i] - bodyB->position;
+
+		Vector2f impulse = impulses[i];
+		Vector2f positionImpulse = positionImpulses[i];
+
+		bodyA->linearVelocity += -impulse * bodyA->inverseMass;
+		bodyA->setAngularVelocity(bodyA->getAngularVelosity() - math::Cross(ra, impulse) * bodyA->inverseInertia);
+		bodyB->linearVelocity += impulse * bodyB->inverseMass;
+		bodyB->setAngularVelocity(bodyB->getAngularVelosity() + math::Cross(rb, impulse) * bodyB->inverseInertia);
+		bodyA->position -= positionImpulse * bodyA->inverseMass;
+		bodyB->position += positionImpulse * bodyB->inverseMass;
+	}
 }
 
 void World::sortAllBodies()
@@ -172,7 +258,7 @@ void World::NarrowPhase()
 {
 	for (auto& contact : contacts)
 	{
-		this->realisticCollisionResponse(contact);
+		this->angularCollisionResponse(contact);
 	}
 }
 

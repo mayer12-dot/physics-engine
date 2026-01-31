@@ -2,6 +2,7 @@
 #include "Body.h"
 #include <SFML/Graphics.hpp>
 #include <iostream>
+#include <array>
 class BodyRenderer
 {
 private:

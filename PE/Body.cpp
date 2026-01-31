@@ -137,6 +137,21 @@ void Body::setPosiotion(Vector2f position)
 	this->position = position;
 }
 
+float Body::getAngle()
+{
+	return this->angle;
+}
+
+float Body::getAngularVelosity()
+{
+	return this->angularVelocity;
+}
+
+void Body::setAngularVelocity(float value)
+{
+	this->angularVelocity = value;
+}
+
 Vector2f Body::getPosition() const
 {
 	return position;
