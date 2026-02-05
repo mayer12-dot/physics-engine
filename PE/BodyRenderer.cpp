@@ -2,34 +2,35 @@
 
 void BodyRenderer::drawCircle(sf::RenderWindow& window, Body& body)
 {
-		Circle& circle = static_cast<Circle&>(*body.shape);
-		sf::CircleShape circleShape(circle.radius);
-		circleShape.setOutlineColor(body.getColor());
-		circleShape.setFillColor(sf::Color::Transparent);
-		circleShape.setOutlineThickness(1.0f);
-		circleShape.setOrigin(circle.radius, circle.radius);
-		circleShape.setPosition(body.getPosition().x, body.getPosition().y);
-		window.draw(circleShape);
+	sf::Color color = sf::Color::Green;
+	Circle& circle = static_cast<Circle&>(*body.shape);
+	sf::CircleShape circleShape(circle.radius);
+	circleShape.setOutlineColor(color);
+	circleShape.setFillColor(sf::Color::Transparent);
+	circleShape.setOutlineThickness(1.0f);
+	circleShape.setOrigin(circle.radius, circle.radius);
+	circleShape.setPosition(body.getPosition().x, body.getPosition().y);
+	window.draw(circleShape);
 
-		float angle = body.getAngle();
-		sf::Vector2f center(
-			body.getPosition().x,
-			body.getPosition().y
-		);
+	float angle = body.getAngle();
+	sf::Vector2f center(
+		body.getPosition().x,
+		body.getPosition().y
+	);
 
-		sf::Vector2f end(
-			center.x + std::cos(angle) * circle.radius,
-			center.y + std::sin(angle) * circle.radius
-		);
-		sf::VertexArray line(sf::Lines, 2);
+	sf::Vector2f end(
+		center.x + std::cos(angle) * circle.radius,
+		center.y + std::sin(angle) * circle.radius
+	);
+	sf::VertexArray line(sf::Lines, 2);
 
-		line[0].position = center;
-		line[0].color = body.getColor();   // ili sf::Color::Red
+	line[0].position = center;
+	line[0].color = color;   // ili sf::Color::Red
 
-		line[1].position = end;
-		line[1].color = body.getColor();
+	line[1].position = end;
+	line[1].color = color;
 
-		window.draw(line);
+	window.draw(line);
 }
 
 void BodyRenderer::drawBox(sf::RenderWindow& window, Body& body)
@@ -37,7 +38,7 @@ void BodyRenderer::drawBox(sf::RenderWindow& window, Body& body)
 	sf::ConvexShape quad;
 	quad.setPointCount(4); // 4 verteksa + 1 za zatvaranje kvadrata
 
-	sf::Color outlineColor = body.getColor();
+	sf::Color outlineColor = sf::Color::Blue;
 	sf::Color color = sf::Color::Transparent;
 
 	if (body.IsStatic)
@@ -81,10 +82,10 @@ void BodyRenderer::render(sf::RenderWindow& window, World& world)
 	for (Body* b : x) {
 		draw(window, *b);
 	}
-	auto y = world.contactPoints;
+	/*auto y = world.contactPoints;
 	for (Vector2f* point : y) {
 		renderDebugContacts(*point, window);
-	}
+	}*/
 }
 
 void BodyRenderer::renderDebugContacts(Vector2f& vec, sf::RenderWindow& window)

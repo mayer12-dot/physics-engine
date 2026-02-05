@@ -32,6 +32,8 @@ public:
 
 	friend Vector2f operator*(const Vector2f& a, const float p);
 
+	friend Vector2f operator*(const float p, const Vector2f& a);
+
 	friend Vector2f operator/(const Vector2f& a, const float p);
 
 	// Transforms a vector by a given Transform (rotation + translation)

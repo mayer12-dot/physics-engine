@@ -43,6 +43,8 @@ public:
 	float inverseInertia;
 	const float Density;
 	const float Restitution;
+	const float StaticFriction;
+	const float DynamicFriction;
 
 	const bool IsStatic;
 

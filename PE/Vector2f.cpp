@@ -67,6 +67,11 @@ Vector2f operator*(const Vector2f& a, const float p)
 	return Vector2f(a.x * p, a.y * p);
 }
 
+Vector2f operator*(const float p, const Vector2f& a)
+{
+	return Vector2f(a.x * p, a.y * p);
+}
+
 Vector2f operator/(const Vector2f& a, const float p)
 {
 	return Vector2f(a.x / p, a.y / p);

@@ -1,6 +1,7 @@
 #include "Body.h"
 Body::Body(float density, float mass, float inertia, float restitution, Shape* shape, bool isStatic)
-	: Mass(mass), Inertia(inertia), Density(density), Restitution(restitution), IsStatic(isStatic), shape(shape)
+	: Mass(mass), Inertia(inertia), Density(density), Restitution(restitution), IsStatic(isStatic), shape(shape),
+	StaticFriction(0.6f), DynamicFriction(0.3f)
 {
 	this->position = Vector2f::Zero;
 	this->inverseMass = !isStatic ? 1 / mass : 0.f;

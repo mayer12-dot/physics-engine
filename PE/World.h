@@ -44,6 +44,7 @@ private:
 	const float RESTING_THRESHOLD = 1.0f;
 	const float VELOCITY_SLOP = 0.1f;
 	const float PENETRATION_SLOP = 0.01f;
+	const float MAX_PENETRATION = 0.05f;
 	const float BAUMGARTE = 0.2f;
 
 	void integrateBodies(float dt);
@@ -51,7 +52,7 @@ private:
 	void separateBodies(CollisionManifold* collision);
 	void basicCollisionResponse(CollisionManifold* collision);
 	void angularCollisionResponse(CollisionManifold* collision);
-
+	void angularCollisionResponseWithFriction(CollisionManifold* collision);
 
 	void sortAllBodies();
 	void deleteContacts();
