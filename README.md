@@ -57,3 +57,6 @@ Particular attention was given to collision detection and response, impulse-base
 ## Purpose
 
 This project was developed as an opportunity to explore the fundamentals of physics engines and gain practical experience with C++, mathematical modeling, and simulation of physical systems.
+
+<img width="1199" height="796" alt="image" src="https://github.com/user-attachments/assets/b6107ee5-fb7b-420a-b9e9-bd792b8d5628" />
+
