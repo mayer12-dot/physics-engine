@@ -47,6 +47,7 @@ physics-engine/
 2. Open `PE.sln` in Visual Studio.
 3. Build the solution.
 4. Run the application.
+5. Press left mouse button to spawn box, right mouse button to spawn circle.
 
 ## Implementation
 
